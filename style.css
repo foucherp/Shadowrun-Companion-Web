@@ -207,3 +207,5 @@ html[data-ruleset=anarchy],html[data-ruleset=anarchy] body{background:#f1bf16;co
 /* Preserve a full-width opaque sticky header for WebKit edge sampling. */
 .topbar{width:100%;isolation:isolate;background-color:var(--surface)}
 .anarchy .topbar{background-color:#f1bf16}
+
+.v6-skill-attribute{display:flex;align-items:center;gap:12px;padding:3px 0 3px 12px}.v6-attr-pool{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:90px}.v6-skill-attribute .skilldetails{flex:1;padding:2px 0;min-width:0}.v6-skill-attribute .skilldetails input{min-width:75px;width:0}.v6 .equipment-gear-note{white-space:normal}.v6-item-dialog{color-scheme:dark;--surface:#191d27;--field:#222736;--ink:#f4f4f5;--sub:#adb2c1;--line:#3a404d;--accent:#fa454f;--accentText:#fff}.v6-item-dialog input:not([type=checkbox]),.v6-item-dialog select,.v6-item-dialog textarea{width:100%}@media(max-width:550px){.v6-skill-attribute{flex-wrap:wrap}.v6-skill-attribute .skilldetails{flex-basis:100%}}
