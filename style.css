@@ -191,3 +191,8 @@ dialog.asset-dialog textarea{min-height:100px}
 
 /* Keep the installed iPad web app header below the system status area. */
 @media (display-mode: standalone){.topbar{padding-top:calc(12px + env(safe-area-inset-top, 0px));padding-left:max(clamp(12px,3vw,26px),env(safe-area-inset-left,0px));padding-right:max(clamp(12px,3vw,26px),env(safe-area-inset-right,0px));}}
+
+/* Keep iPadOS chrome stable when switching rulesets. */
+:root{color-scheme:dark;}
+.app.v6{color-scheme:dark;}
+.app.anarchy,.asset-dialog{color-scheme:light;}
