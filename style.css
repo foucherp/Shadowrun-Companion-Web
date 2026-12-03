@@ -198,3 +198,6 @@ dialog.asset-dialog textarea{min-height:100px}
 .app.anarchy,.asset-dialog{color-scheme:light;}
 
 .app-version{padding:10px 16px calc(12px + env(safe-area-inset-bottom,0px));text-align:center;font-size:11px;color:var(--sub);opacity:.85;}
+
+/* iPad standalone: avoid sticky header compositing under system chrome. */
+@media (display-mode: standalone){.topbar{position:relative;top:auto;z-index:auto;padding-top:calc(12px + max(24px,env(safe-area-inset-top,0px)));}}
