@@ -1,4 +1,4 @@
-const APP_VERSION="0.0.12";
+const APP_VERSION="0.0.13";
 
 "use strict";
 const $=q=>document.querySelector(q), E=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])),id=()=>crypto.randomUUID(),N=x=>Number(x)||0,limit=(n,a,b)=>Math.max(a,Math.min(b,n));
@@ -11,7 +11,7 @@ const CONDITIONS=[["À terre",1,"Vitesse de déplacement : 2 mètres. Sprinter i
 const TABS={v6:["Identité","Personnage","Compétences","Combat","Équipement","Contacts"],anarchy:["Identité","Personnage","Atouts","Combat","Équipement"]};
 const STATE={format:"shadowrun-companion",version:1,system:"v6",selected:{v6:null,anarchy:null},chars:{v6:[],anarchy:[]},edits:0};let state=STATE,db,pages={v6:"Identité",anarchy:"Identité"},queue=Promise.resolve(),timer,hideUntil=0;
 const newV6=()=>({id:id(),name:"Nouveau personnage",alias:"",metatype:"",archetype:"",photo:"",languages:"",knowledge:"",background:"",powers:"",traits:"",nuyen:0,lifestyle:"",address:"",identities:"",notes:"",a:Object.fromEntries(V6ATTR.map(([k])=>[k,k==="essence"?6:k==="magic"?0:1])),b:Object.fromEntries(V6ATTR.map(([k])=>[k,0])),initDice:1,matrix:false,astral:false,matrixData:0,defenseBonus:0,blockBonus:0,dodgeBonus:0,avoidBonus:0,physicalDamage:0,stunDamage:0,edgeNow:null,conditions:{},skills:Object.fromEntries(V6SK.map(([k,attrs])=>[k,{rank:0,spec:"",master:"",attr:attrs.split("/")[0]}])),weapons:[],inventory:[],contacts:[],armors:[]});
-const newA=()=>({id:id(),name:"Nouveau personnage",alias:"",metatype:"",archetype:"",photo:"",keywords:["","","","",""],behaviors:["","","",""],quotes:["","","",""],a:{force:1,agility:1,willpower:1,logic:1,charisma:1,anarchy:1,essence:6},skills:Object.fromEntries(ASK.map(([,k,attr])=>[k,{rank:0,attr,rr:0,specials:[]}])),assets:[],armors:[],equipment:[],weapons:[],wounds:{light:0,serious:0,incapacitating:0,extraLight:false,extraSerious:false}});
+const newA=()=>({id:id(),name:"Nouveau personnage",alias:"",metatype:"",archetype:"",photo:"",keywords:["","","","",""],behaviors:["","","",""],quotes:["","","",""],a:{force:1,agility:1,willpower:1,logic:1,charisma:1,anarchy:1,essence:6},skills:Object.fromEntries(ASK.map(([,k,attr])=>[k,{rank:0,attr,rr:0,specials:[]}])),assets:[],armors:[],armorPhysicalBonus:0,armorMentalBonus:0,equipment:[],weapons:[],wounds:{light:0,serious:0,incapacitating:0,extraLight:false,extraSerious:false}});
 const current=()=>state.chars[state.system].find(c=>c.id===state.selected[state.system])||state.chars[state.system][0];
 const prop=(o,p)=>p.split("|").reduce((v,k)=>v?.[k],o);
 function put(o,p,value){let keys=p.split("|"),last=keys.pop(),t=o;for(const k of keys){if(t[k]==null)t[k]={};t=t[k];}t[last]=value;}
@@ -117,7 +117,7 @@ function woundTrack(c,allowExtra=false){
  (allowExtra?'<div class="wound-extensions"><label><input type="checkbox" data-act="extraWound" data-kind="light" '+(w.extraLight?'checked':'')+'> +1 case légère (atout)</label><label><input type="checkbox" data-act="extraWound" data-kind="serious" '+(w.extraSerious?'checked':'')+'> +1 case grave (atout)</label></div>':'');
 }
 function anarchyThresholds(c){
- const strength=N(c.a?.force),will=N(c.a?.willpower);
+ const strength=N(c.a?.force)+N(c.armorPhysicalBonus),will=N(c.a?.willpower)+N(c.armorMentalBonus);
  const rows=[["Sans armure",strength],...(c.armors||[]).map(x=>[x.name||"Armure sans nom",strength+N(x.value)]),["Mentale",will]];
  return '<div class="wound-table-wrap"><table class="wound-thresholds"><thead><tr><th>Seuils</th><th>Légère</th><th>Grave</th><th>Incapacitante</th></tr></thead><tbody>'+
  rows.map(([name,base])=>'<tr><th scope="row">'+E(name)+'</th><td>'+base+'</td><td>'+(base+3)+'</td><td>'+(base+6)+'</td></tr>').join('')+'</tbody></table></div>';
@@ -132,16 +132,23 @@ function anarchyWeaponPool(c,weapon){
  return N(skill.rank)+aValue(c,specialization?.attr||skill.attr)+(specialization?2:0);
 }
 
+function anarchyWeaponRR(c,weapon){
+ const skill=c.skills?.[weapon.skill];if(!skill)return null;
+ const specialization=(skill.specials||[]).find(x=>x.name===weapon.specialization);
+ return limit(N(specialization?specialization.rr:skill.rr),0,3);
+}
 let weaponEditIndex=null;
 function anarchyWeapons(c){
  if(!c.weapons)c.weapons=[];
  const rows=c.weapons.map((w,i)=>{
-  const details=[w.vd!==""&&w.vd!=null?"VD "+w.vd:"",w.profile||""].filter(Boolean).join(" · ");
+  const details=[w.skill||"",w.specialization||"",w.profile||""].filter(Boolean).join(" · "),rr=anarchyWeaponRR(c,w);
   return '<article class="anarchy-weapon-compact"><div class="weapon-compact-line">'+
   '<strong class="weapon-compact-name">'+E(w.name||"Sans nom")+'</strong>'+
   (details?'<span class="weapon-compact-detail">'+E(details)+'</span>':'')+
   '<span class="weapon-compact-type">'+E(w.type||"Arme")+'</span>'+
+  '<span class="weapon-compact-pool" title="Valeur de dégâts">VD '+E(w.vd||"—")+'</span>'+
   '<span class="weapon-compact-pool" title="Groupement de dés">Dés '+E(anarchyWeaponPool(c,w))+'</span>'+
+  '<span class="weapon-compact-rr" title="Réductions de risque">RR '+(rr===null?"—":rr+" · "+"●".repeat(rr)+"○".repeat(3-rr))+'</span>'+
   '<span class="weapon-compact-actions"><button class="asset-link" data-act="editAWeapon" data-index="'+i+'">Modifier</button>'+
   '<button class="asset-link asset-delete" data-act="deleteAWeapon" data-index="'+i+'">Supprimer</button></span></div></article>';
  }).join("");
@@ -188,7 +195,7 @@ function equipmentA(c){
  if(!c.equipment)c.equipment=[];
  const armors=c.armors.map((a,i)=>'<div class="equipment-compact-row"><strong class="equipment-name">'+E(a.name||"Armure sans nom")+'</strong><span class="equipment-amount">Valeur <b>'+E(a.value??0)+'</b></span><span class="equipment-actions"><button class="asset-link" data-act="editArmor" data-index="'+i+'">Modifier</button><button class="asset-link asset-delete" data-act="deleteArmor" data-index="'+i+'">Supprimer</button></span></div>').join("");
  const gear=c.equipment.map((x,i)=>'<div class="equipment-compact-row"><strong class="equipment-name">'+E(x.name||"Équipement sans nom")+'</strong><span class="equipment-gear-note">'+E(x.notes||"")+'</span><span class="equipment-amount">Qté <b>'+E(x.quantity??1)+'</b></span><span class="equipment-actions"><button class="asset-link" data-act="editEquipment" data-index="'+i+'">Modifier</button><button class="asset-link asset-delete" data-act="deleteEquipment" data-index="'+i+'">Supprimer</button></span></div>').join("");
- return '<div class="stack">'+wrap("Armures",armors+'<div class="asset-create">'+button("addArmor","+ Ajouter une armure")+'</div>')+wrap("Équipements",gear+'<div class="asset-create">'+button("addEquipment","+ Ajouter un équipement")+'</div>')+'</div>';
+ return '<div class="stack">'+wrap("Armures",'<div class="fields columns armor-bonuses">'+number("Bonus physique","armorPhysicalBonus",N(c.armorPhysicalBonus))+number("Bonus mental","armorMentalBonus",N(c.armorMentalBonus))+'</div>'+armors+'<div class="asset-create">'+button("addArmor","+ Ajouter une armure")+'</div>')+wrap("Équipements",gear+'<div class="asset-create">'+button("addEquipment","+ Ajouter un équipement")+'</div>')+'</div>';
 }
 function showArmorForm(index=null){
  const c=current();if(!c||state.system!=="anarchy")return;
