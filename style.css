@@ -188,3 +188,6 @@ dialog.asset-dialog textarea{min-height:100px}
 .equipment-gear-note{color:var(--sub);flex:1;min-width:0;overflow-wrap:anywhere;white-space:pre-wrap}
 .equipment-gear-note+.equipment-amount{margin-left:0}
 @media(max-width:550px){.equipment-compact-row{gap:7px;flex-wrap:wrap}.equipment-actions{margin-left:auto}}
+
+/* Keep the installed iPad web app header below the system status area. */
+@media (display-mode: standalone){.topbar{padding-top:calc(12px + env(safe-area-inset-top, 0px));padding-left:max(clamp(12px,3vw,26px),env(safe-area-inset-left,0px));padding-right:max(clamp(12px,3vw,26px),env(safe-area-inset-right,0px));}}
