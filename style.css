@@ -198,5 +198,8 @@ dialog.asset-dialog textarea{min-height:100px}
 .app-version{padding:10px 16px calc(12px + env(safe-area-inset-bottom,0px));text-align:center;font-size:11px;color:var(--sub);opacity:.85;}
 
 
-/* Match Werewolf's default iOS status-bar configuration. Keep document scrolling away from system chrome. */
-@media (display-mode: standalone){html{color-scheme:light;background:#f2eee3;height:100%;overflow:hidden}body{height:100%;min-height:0;overflow:hidden;background:#f2eee3}#app{height:100%;min-height:0;padding-top:env(safe-area-inset-top,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px);display:flex;flex-direction:column;overflow:hidden}.app{flex:1;min-height:0;height:100%;overflow:auto;overscroll-behavior:none}.topbar{position:sticky;top:0;z-index:10;padding:12px clamp(12px,3vw,26px)}}
+
+/* Match the page canvas, including iPad system insets, to the current ruleset. */
+html,body{background:#191d27;color-scheme:dark;min-height:100dvh}
+html[data-ruleset=anarchy],html[data-ruleset=anarchy] body{background:#f1bf16;color-scheme:light}
+@media (display-mode:standalone){.topbar{position:sticky;top:0;padding-top:max(12px,env(safe-area-inset-top,0px));padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}.app{min-height:100dvh}.app-version{padding-bottom:max(12px,env(safe-area-inset-bottom,0px))}}
