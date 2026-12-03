@@ -215,3 +215,11 @@ html[data-ruleset=anarchy],html[data-ruleset=anarchy] body{background:#f1bf16;co
 .contact-row{align-items:center}.contact-thumb{width:48px;height:60px;flex:0 0 48px;object-fit:cover;border:1px solid var(--line);border-radius:5px}.contact-empty{display:grid;place-items:center;color:var(--sub);background:var(--field)}.contact-photo-field{grid-column:1/-1;align-items:start}.contact-photo-field #contactPhotoPreview img{display:block;width:auto;max-width:180px;max-height:200px;object-fit:contain}.contact-photo-field .btn{display:inline-block}
 
 .v6-collapsed{padding:0}.v6-skill-toggle{border:0;background:transparent;color:var(--ink);font:inherit;font-weight:700;text-align:left;padding:8px 0;cursor:pointer}.v6-collapsed .v6-skill-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:40px}.v6-skill-summary{font-size:13px;font-weight:600;color:var(--sub);text-align:right;font-variant-numeric:tabular-nums}.v6 .skillmain .v6-skill-toggle{padding:0}
+
+/* Shared full-screen portrait viewer; no changes to the persistent header. */
+img[data-act="viewPortrait"]{cursor:zoom-in}
+#portraitViewer{position:fixed;inset:0;margin:auto;padding:0;border:0;border-radius:0;background:#08090b;color:white;width:100vw;height:100dvh;max-width:none;max-height:none;overflow:hidden}
+#portraitViewer[open]{display:grid;place-items:center}
+#portraitViewer::backdrop{background:#08090b}
+#portraitViewerImage{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;min-width:0;min-height:0;cursor:default}
+.portrait-viewer-close{position:absolute;top:max(12px,env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px));z-index:1;width:44px;height:44px;border:1px solid #ffffff66;border-radius:50%;background:#15171bdd;color:white;font-size:20px;cursor:pointer}
