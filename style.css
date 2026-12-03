@@ -196,3 +196,5 @@ dialog.asset-dialog textarea{min-height:100px}
 :root{color-scheme:dark;}
 .app.v6{color-scheme:dark;}
 .app.anarchy,.asset-dialog{color-scheme:light;}
+
+.app-version{padding:10px 16px calc(12px + env(safe-area-inset-bottom,0px));text-align:center;font-size:11px;color:var(--sub);opacity:.85;}
