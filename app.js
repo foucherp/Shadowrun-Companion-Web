@@ -1,0 +1,308 @@
+
+"use strict";
+const $=q=>document.querySelector(q), E=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])),id=()=>crypto.randomUUID(),N=x=>Number(x)||0,limit=(n,a,b)=>Math.max(a,Math.min(b,n));
+const V6ATTR=[["constitution","Constitution","CON"],["willpower","Volonté","VOL"],["agility","Agilité","AGI"],["logic","Logique","LOG"],["reaction","Réaction","RÉA"],["intuition","Intuition","INT"],["strength","Force","FOR"],["charisma","Charisme","CHA"],["magic","Magie","MAG"],["edge","Atout","ATO"],["essence","Essence","ESS"]];
+const V6SK=[["Armes à feu","AGI"],["Armes exotiques","AGI"],["Astral","INT/VOL"],["Athlétisme","AGI/FOR"],["Biotech","LOG/INT"],["Combat rapproché","AGI"],["Conjuration","MAG"],["Électronique","LOG/INT"],["Enchantement","MAG"],["Escroquerie","CHA"],["Furtivité","AGI"],["Influence","CHA/LOG"],["Ingénierie","LOG/INT/AGI"],["Perception","INT/LOG"],["Pilotage","RÉA"],["Piratage","LOG"],["Plein air","INT"],["Sorcellerie","MAG"],["Technomancie","RÉS"]];
+const AATTR=[["force","Force","FOR"],["agility","Agilité","AGI"],["willpower","Volonté","VOL"],["logic","Logique","LOG"],["charisma","Charisme","CHA"],["anarchy","Anarchie","ANA"],["essence","Essence","ESS"]];
+const ASK=[["Générales","Athlétisme","FOR","Course,Escalade,Natation,Parkour,Défense à distance"],["Générales","Furtivité","AGI","Discrétion physique,Discrétion astrale,Discrétion matricielle,Escamotage,Crochetage"],["Générales","Perception","LOG","Physique,Sociale,Astrale,Matricielle"],["Générales","Pilotage","AGI","Motos,Voitures,Camions,Véhicules aquatiques,Véhicules volants,Drones terrestres,Drones aquatiques,Drones volants"],["Générales","Survie","LOG","Survie en milieu naturel,Orientation,Premiers soins,Dressage,Sang-froid"],["Combat","Armes à distance","AGI","Armes de jet,Armes de trait,Pistolets,Mitraillettes,Fusils,Lance-grenades,Armes lourdes,Armes montées"],["Combat","Combat rapproché","AGI","Mains nues,Lames,Armes contondantes,Combat astral,Défense"],["Techniques","Électronique","LOG","Appareils personnels,Protection matricielle,Recherche matricielle"],["Techniques","Piratage","LOG","Backdoor,Force brute,Cybercombat"],["Techniques","Ingénierie","LOG","Armes contrôlées à distance,C&R appareils électroniques,C&R véhicules,C&R drones,C&R engins mécaniques,C&R implants cybernétiques,Explosifs,Guerre électronique"],["Sociales","Influence","CHA","Bluff,Étiquette,Imposture,Négociation,Intimidation"],["Sociales","Réseau","CHA","Corporatiste,Criminel,De la rue,Gouvernemental,Ingénierie,Magique,Matriciel,Médiatique,Médical,Universitaire"],["Magiques","Sorcellerie","VOL","Sorts de combat,Sorts de détection,Sorts de santé,Sorts d’illusion,Sorts de manipulation,Contresort"],["Magiques","Conjuration","LOG","Esprits de l’air,Esprits de l’eau,Esprits du feu,Esprits de la terre,Esprits des ancêtres,Esprits des bêtes,Esprits des plantes,Bannissement"]];
+const ATYPES=[["Trait",0,""],["Éveillé",1,""],["Cyberware",1,"1"],["Bioware",2,"0,5"],["Pouvoir d’adepte",1,""],["Équipement",0,""],["Cyberdeck",1,""],["Véhicule ou drone",1,""],["Contact",0,""]];
+const CONDITIONS=[["À terre",1,"Vitesse de déplacement : 2 mètres. Sprinter impossible.\n−2 dés contre les attaques à portée proche.\n−4 dés aux attaques de mêlée ou avec un arc.\n+2 au SD des armes à feu et à projectiles (sauf arcs).\n−2 à la VD subie des attaques explosives.\nAvantage : +2 dés aux tests défensifs contre les attaques à distance (portée moyenne et plus)."],["Assourdi",3,"Niveaux I et II : −3 dés par niveau aux tests liés à l’audition.\nNiveau III : échec automatique des tests liés à l’audition."],["Aveuglé",3,"Niveaux I et II : −3 dés par niveau aux tests liés à la visibilité.\nNiveau III : échec automatique des tests liés à la visibilité."],["Confus",12,"−# dés à toutes les actions."],["Corrodé",12,"Chaque round, résister à (#)P."],["Couvert",4,"Niveau : surface du corps protégée (1/4, 1/2, 3/4 ou totalité).\n+1 par niveau au SD.\n+1 dé par niveau aux tests de défense.\nAction mineure pour Attaquer à couvert.\n−2 dés aux attaques depuis Couvert IV.\nImpossible de gagner de l’Atout en attaquant.\nRègles d’obstacles, p. 116, si le personnage reste caché."],["Désorienté",1,"−4 au score d’initiative.\nPas de gain ni de dépense d’Atout (brûler possible)."],["Effrayé",1,"−4 dés aux tests et résistances contre la source."],["Électrocuté",1,"−2 au score d’initiative.\n−1 dé à toutes ses actions.\nSprinter impossible."],["Embrumé",1,"Déplacement entre mondes physique et astral impossible (projection astrale, manifestation).\nPerception astrale possible."],["Empoisonné",12,"Fin de round : résister à (#)(P ou E selon effet).\nVD −1 par round."],["Enflammé",12,"Chaque round, résister à (#)P.\nAnnulé par action majeure et réussite AGI + RÉA (2).\nAnnulé par Sauter dans l’eau.\nAnnule / est annulé par Trempé et/ou Frigorifié."],["Entravé",1,"Vitesse de déplacement à pied /2 (arrondi au supérieur)."],["Fatigué",3,"−2 dés par niveau aux jets sauf résistance aux dommages.\nVitesse de déplacement : 5 mètres (marche), 10 (sprint)."],["Figé",1,"Déplacement impossible.\n−10 au SD contre les attaques (minimum 0).\nActions possibles : Perception, communication mentale.\nTests de défense impossibles.\nTests de résistance aux dommages possibles.\nPlus de dommages continus ni effets persistants subis."],["Frigorifié",1,"−4 au score d’initiative.\n−1 dé aux jets sauf résistance aux dommages.\nAnnule et est annulé par Enflammé."],["Immobilisé",1,"Déplacement impossible.\n−3 au SD.\n−3 dés aux attaques.\nRéaction 0 pour les tests de défense."],["Invisible",12,"Repéré par les êtres vivants sur réussite de Perception (#).\nLa version supérieure affecte aussi les caméras/détections visuelles inorganiques."],["Nauséeux",1,"Début de round : Constitution + Volonté (2), ou impossible d’agir ce round.\n−1 action mineure si réussite."],["Paniqué",1,"Aucune action possible sauf éviter la source de l’état."],["Pétrifié",1,"Aucune action possible.\n+10 à l’indice d’Armure.\nAnnule tout autre état infligeant des dommages."],["Silencieux",12,"Entendu par les êtres vivants sur réussite de Perception (#).\nLa version supérieure affecte aussi les microphones/détections auditives inorganiques."],["Trempé",1,"−6 dés contre les dommages de froid et d’électricité.\nAnnule / est annulé par Enflammé ; peut affecter Corrodé."]];
+const TABS={v6:["Identité","Personnage","Compétences","Combat","Équipement","Contacts"],anarchy:["Identité","Personnage","Atouts","Combat","Équipement"]};
+const STATE={format:"shadowrun-companion",version:1,system:"v6",selected:{v6:null,anarchy:null},chars:{v6:[],anarchy:[]},edits:0};let state=STATE,db,pages={v6:"Identité",anarchy:"Identité"},queue=Promise.resolve(),timer,hideUntil=0;
+const newV6=()=>({id:id(),name:"Nouveau personnage",alias:"",metatype:"",archetype:"",photo:"",languages:"",knowledge:"",background:"",powers:"",traits:"",nuyen:0,lifestyle:"",address:"",identities:"",notes:"",a:Object.fromEntries(V6ATTR.map(([k])=>[k,k==="essence"?6:k==="magic"?0:1])),b:Object.fromEntries(V6ATTR.map(([k])=>[k,0])),initDice:1,matrix:false,astral:false,matrixData:0,defenseBonus:0,blockBonus:0,dodgeBonus:0,avoidBonus:0,physicalDamage:0,stunDamage:0,edgeNow:null,conditions:{},skills:Object.fromEntries(V6SK.map(([k,attrs])=>[k,{rank:0,spec:"",master:"",attr:attrs.split("/")[0]}])),weapons:[],inventory:[],contacts:[]});
+const newA=()=>({id:id(),name:"Nouveau personnage",alias:"",metatype:"",archetype:"",photo:"",keywords:["","","","",""],behaviors:["","","",""],quotes:["","","",""],a:{force:1,agility:1,willpower:1,logic:1,charisma:1,anarchy:1,essence:6},skills:Object.fromEntries(ASK.map(([,k,attr])=>[k,{rank:0,attr,rr:0,specials:[]}])),assets:[],armors:[],equipment:[],weapons:[],wounds:{light:0,serious:0,incapacitating:0,extraLight:false,extraSerious:false}});
+const current=()=>state.chars[state.system].find(c=>c.id===state.selected[state.system])||state.chars[state.system][0];
+const prop=(o,p)=>p.split("|").reduce((v,k)=>v?.[k],o);
+function put(o,p,value){let keys=p.split("|"),last=keys.pop(),t=o;for(const k of keys){if(t[k]==null)t[k]={};t=t[k];}t[last]=value;}
+const wrap=(title,body)=>'<section class="panel"><h2>'+E(title)+'</h2>'+body+'</section>';
+const field=(label,path,value)=>'<div class="field"><label>'+E(label)+'</label><input data-path="'+E(path)+'" value="'+E(value)+'" placeholder="'+E(label)+'"></div>';
+const number=(label,path,value,step=1)=>'<div class="field"><label>'+E(label)+'</label><input data-path="'+E(path)+'" type="number" step="'+step+'" value="'+E(value)+'"></div>';
+const text=(label,path,value)=>'<div class="field"><label>'+E(label)+'</label><textarea rows="3" data-path="'+E(path)+'">'+E(value)+'</textarea></div>';
+const options=(list,selected)=>list.map(([v,t])=>'<option value="'+E(v)+'" '+(String(v)===String(selected)?"selected":"")+'>'+E(t)+'</option>').join("");
+const combo=(label,path,list,selected)=>'<div class="field"><label>'+E(label)+'</label><select data-path="'+E(path)+'">'+options(list,selected)+'</select></div>';
+const button=(act,caption,extra="")=>'<button class="btn small" data-act="'+act+'" '+extra+'>'+caption+'</button>';
+const value=x=>'<span class="value">'+E(x)+'</span>';
+function openDB(){return new Promise((ok,err)=>{let r=indexedDB.open("shadowrun-companion-web",1);r.onupgradeneeded=()=>r.result.createObjectStore("data");r.onsuccess=()=>ok(r.result);r.onerror=()=>err(r.error);});}
+function readDB(){return new Promise((ok,err)=>{const r=db.transaction("data").objectStore("data").get("state");r.onsuccess=()=>ok(r.result);r.onerror=()=>err(r.error);});}
+function writeDB(x){return new Promise((ok,err)=>{let t=db.transaction("data","readwrite");t.objectStore("data").put(x,"state");t.oncomplete=ok;t.onerror=()=>err(t.error);});}
+function save(redraw=false){state.edits++;persist();if(redraw)render();else banner();}
+function persist(){clearTimeout(timer);timer=setTimeout(()=>{let copy=structuredClone(state);queue=queue.then(()=>writeDB(copy)).catch(console.error);},180);}
+async function flush(){clearTimeout(timer);await(queue=queue.then(()=>writeDB(structuredClone(state))));}
+function photo(c){return '<div class="photo">'+(c.photo?'<img alt="Portrait" src="'+E(c.photo)+'">':'<div class="portrait-placeholder">▧</div><small>PORTRAIT</small>')+'<label class="btn small">📷 '+(c.photo?"Remplacer":"Ajouter")+' le portrait<input hidden type="file" data-photo accept="image/*"></label></div>';}
+function identity(c,a){let head=wrap("Identité",'<div class="fields">'+field("Nom","name",c.name)+field("Alias","alias",c.alias)+field("Métatype","metatype",c.metatype)+field("Archétype","archetype",c.archetype)+'</div>');if(!a)return '<div class="stack"><div class="grid-portrait"><div class="stack">'+head+wrap("Langues et connaissances",text("Langues","languages",c.languages)+text("Connaissances","knowledge",c.knowledge))+'</div>'+photo(c)+'</div>'+wrap("Histoire / Background",text("Histoire","background",c.background))+'</div>';let keys=["Métatype / Statut social","Origine / Lieu de résidence","Rôle / Occupation","Train de vie","Libre"];return '<div class="stack"><div class="grid-portrait">'+head+photo(c)+'</div>'+wrap("Mots-clés",'<div class="fields columns">'+keys.map((k,i)=>field(k,"keywords|"+i,c.keywords[i])).join("")+'</div>')+'<div class="grid-2">'+wrap("Comportements",c.behaviors.map((v,i)=>'<input aria-label="Comportement '+(i+1)+'" placeholder="Comportement '+(i+1)+'" data-path="behaviors|'+i+'" value="'+E(v)+'">').join(""))+wrap("Répliques",c.quotes.map((v,i)=>'<input aria-label="Réplique '+(i+1)+'" placeholder="Réplique '+(i+1)+'" data-path="quotes|'+i+'" value="'+E(v)+'">').join(""))+'</div></div>';}
+const tot=(c,k)=>N(c.a[k])+N(c.b[k]);
+function code(c,k){const v=V6ATTR.find(x=>x[2]===k);return v?tot(c,v[0]):0;}
+const notTrained=new Set(["Armes exotiques","Astral","Biotech","Conjuration","Enchantement","Piratage","Sorcellerie","Technomancie"]);
+function pool(c,name,codeName,extra=0){let s=c.skills[name],rating=N(s?.rank);if(codeName==="RÉS")return "—";if(!rating)return notTrained.has(name)?0:Math.max(0,code(c,codeName)-1);return rating+code(c,codeName)+extra;}
+const stat=(name,formula,x,path)=>'<div class="statline"><strong>'+E(name)+'</strong><span class="formula">('+E(formula)+')</span><span class="value">'+E(x)+'</span>'+(path?'<input type="number" data-path="'+E(path)+'" value="'+E(prop(current(),path))+'">':"")+'</div>';
+function initiatives(c,editing){return stat("Physique","Réaction + Intuition",tot(c,"reaction")+tot(c,"intuition")+" + "+c.initDice+"D6")+(editing?combo("Dés d'initiative","initDice",[1,2,3,4,5].map(x=>[x,x+"D6"]),c.initDice):"")+(c.matrix?stat("Matricielle","Intuition + Traitement de données",tot(c,"intuition")+N(c.matrixData)+" + 2D6 / 3D6")+(editing?number("Traitement de données","matrixData",c.matrixData):""):"")+(c.astral?stat("Astrale","Logique + Intuition",tot(c,"logic")+tot(c,"intuition")+" + 2D6"):"")+(editing?'<div class="row"><label><input type="checkbox" data-path="matrix" '+(c.matrix?"checked":"")+'> Matricielle</label><label><input type="checkbox" data-path="astral" '+(c.astral?"checked":"")+'> Astrale</label></div>':"");}
+function def(c,editing){let b=tot(c,"reaction")+tot(c,"intuition"),a=N(c.skills["Athlétisme"]?.rank);return [["Défense","Réaction + Intuition",b+N(c.defenseBonus),"defenseBonus"],["Bloquer","Réaction + Intuition + Combat rapproché",b+N(c.skills["Combat rapproché"]?.rank)+N(c.blockBonus),"blockBonus"],["Esquiver","Réaction + Intuition + Athlétisme",b+a+N(c.dodgeBonus),"dodgeBonus"],["Éviter","Réaction + Athlétisme",tot(c,"reaction")+a+N(c.avoidBonus),"avoidBonus"]].map(([n,f,v,p])=>stat(n,f,v,editing?p:null)).join("");}
+function characterV6(c){return '<div class="stack">'+wrap("Attributs",'<div class="attr-grid">'+V6ATTR.map(([k,name])=>'<div class="attr-row"><span>'+name+'</span><input aria-label="'+name+' base" type="number" data-path="a|'+k+'" value="'+E(c.a[k])+'"><input aria-label="'+name+' bonus" type="number" data-path="b|'+k+'" value="'+E(c.b[k])+'">'+value(tot(c,k))+'</div>').join("")+'</div><p class="muted" style="text-align:right;font-size:11px">Base · Bonus · Total</p>')+wrap("Initiatives",initiatives(c,true))+wrap("Jets dérivés",stat("Jauger les intentions","Volonté + Intuition",tot(c,"willpower")+tot(c,"intuition"))+stat("Mémoire","Logique + Intuition",tot(c,"logic")+tot(c,"intuition"))+stat("Sang-froid","Volonté + Charisme",tot(c,"willpower")+tot(c,"charisma"))+stat("Soulever / Transporter","Constitution + Volonté",tot(c,"constitution")+tot(c,"willpower"))+def(c,true))+wrap("Pouvoirs et traits",text("Pouvoirs / sorts","powers",c.powers)+text("Traits","traits",c.traits))+'</div>';}
+function skillsV6(c){return wrap("Compétences / pools de dés",'<p class="muted">Pools calculés à partir des attributs totaux. Spécialisation +2 ou maîtrise +3, non cumulées.</p>'+V6SK.map(([name,attrs])=>{let s=c.skills[name],choices=attrs.split("/");return '<div class="skillrow"><div class="skillmain"><strong>'+E(name)+'</strong><input type="number" data-path="'+E("skills|"+name+"|rank")+'" aria-label="Rang '+E(name)+'" value="'+N(s.rank)+'">'+(choices.length>1?'<select data-path="'+E("skills|"+name+"|attr")+'">'+options(choices.map(k=>[k,k]),s.attr)+'</select>':'<span class="muted">'+attrs+'</span>')+value(pool(c,name,s.attr))+'</div><div class="skilldetails"><label>Spé</label><input data-path="'+E("skills|"+name+"|spec")+'" placeholder="Spécialité" value="'+E(s.spec)+'">'+value(s.spec?pool(c,name,s.attr,2):"—")+'<label>Maîtrise</label><input data-path="'+E("skills|"+name+"|master")+'" placeholder="Maîtrise" value="'+E(s.master)+'">'+value(s.master?pool(c,name,s.attr,3):"—")+'</div></div>';}).join(""));}
+function monitor(c,label,key,max){return '<div class="monitor-title"><span>'+label+'</span><span>'+c[key]+' / '+max+'</span></div><div class="monitor-grid">'+Array.from({length:max},(_,i)=>{let n=i+1;return '<div class="monitor-cell"><small>'+(n%3===0?"−"+n/3:"&nbsp;")+'</small><button data-act="hit" data-key="'+key+'" data-n="'+n+'" class="'+(n<=c[key]?"filled":"")+'">'+(n<=c[key]?"▣":"□")+'</button></div>';}).join("")+'</div>';}
+function monitors(c){return monitor(c,"Physique","physicalDamage",8+Math.ceil(tot(c,"constitution")/2))+monitor(c,"Étourdissement","stunDamage",8+Math.ceil(tot(c,"willpower")/2));}
+function status(c){return wrap("Moniteurs",monitors(c))+wrap("Atout",'<div class="row between"><b>Atout actuel</b>'+button("edgeMinus","−")+value(limit(c.edgeNow??tot(c,"edge"),0,7))+button("edgePlus","+")+'</div>')+wrap("États actifs",Object.entries(c.conditions).filter(x=>x[1]>0).map(([name,n])=>'<div class="condition"><button class="name" data-act="conditionInfo" data-name="'+E(name)+'">'+E(name)+' ⓘ</button><span class="grow"></span><b>'+n+'</b>'+button("conditionMinus","−",'data-name="'+E(name)+'"')+button("conditionPlus","+",'data-name="'+E(name)+'"')+button("conditionDelete","✕",'data-name="'+E(name)+'"')+'</div>').join("")+'<div class="row" style="margin-top:13px"><select id="new-condition">'+options([["","Choisir un état…"],...CONDITIONS.filter(x=>!c.conditions[x[0]]).map(x=>[x[0],x[0]])],"")+'</select>'+button("conditionAdd","+ Ajouter")+'</div><p class="muted">Touchez le nom pour consulter les effets. Les malus ne sont pas appliqués automatiquement.</p>');}
+function combatV6(c){return '<div class="stack">'+wrap("Moniteurs d’état",monitors(c))+wrap("Initiatives et défenses",initiatives(c,false)+def(c,false))+wrap("Armes",c.weapons.map((w,i)=>'<div class="item"><div class="item-head"><input placeholder="Nom de l’arme" data-path="weapons|'+i+'|name" value="'+E(w.name)+'">'+button("remove","✕",'data-list="weapons" data-index="'+i+'"')+'</div><div class="fields columns">'+combo("Compétence","weapons|"+i+"|skill",V6SK.map(x=>[x[0],x[0]]),w.skill)+'<div class="row"><label><input type="checkbox" data-path="weapons|'+i+'|spec" '+(w.spec?"checked":"")+'> Spé</label><label><input type="checkbox" data-path="weapons|'+i+'|master" '+(w.master?"checked":"")+'> Maîtrise</label><b>Dés : '+value(pool(c,w.skill,c.skills[w.skill]?.attr||"AGI",w.master?3:w.spec?2:0))+'</b></div>'+field("SO","weapons|"+i+"|so",w.so)+field("Dégâts","weapons|"+i+"|damage",w.damage)+field("Mode","weapons|"+i+"|mode",w.mode)+field("Munitions","weapons|"+i+"|ammo",w.ammo)+'</div></div>').join("")+button("addWeapon","+ Ajouter une arme"))+'</div>';}
+function gearV6(c){let living=[["","Choisir"],["La rue","La rue (0 ¥/mois)"],["Squatter","Squatter (500 ¥/mois)"],["Bas","Bas (2 000 ¥/mois)"],["Moyen","Moyen (5 000 ¥/mois)"],["Élevé","Élevé (10 000 ¥/mois)"],["Luxueux","Luxueux (100 000 ¥/mois)"]];return '<div class="stack">'+wrap("Finances et identité",'<div class="fields columns">'+number("Nuyens","nuyen",c.nuyen)+combo("Train de vie","lifestyle",living,c.lifestyle)+field("Adresse","address",c.address)+'</div>'+text("Faux SIN","identities",c.identities))+wrap("Inventaire",c.inventory.map((x,i)=>'<div class="item fields columns">'+field("Objet","inventory|"+i+"|name",x.name)+number("Quantité","inventory|"+i+"|quantity",x.quantity)+field("Notes","inventory|"+i+"|notes",x.notes)+button("remove","Supprimer",'data-list="inventory" data-index="'+i+'"')+'</div>').join("")+button("addInventory","+ Ajouter un objet"))+wrap("Notes libres",text("Notes","notes",c.notes))+'</div>';}
+function contactsV6(c){return '<div class="stack">'+c.contacts.map((x,i)=>wrap(x.name||"Nouveau contact",'<div class="fields columns">'+field("Nom","contacts|"+i+"|name",x.name)+field("Rôle","contacts|"+i+"|role",x.role)+number("Influence","contacts|"+i+"|connection",x.connection)+number("Loyauté","contacts|"+i+"|loyalty",x.loyalty)+'</div>'+text("Notes","contacts|"+i+"|notes",x.notes)+button("remove","Supprimer",'data-list="contacts" data-index="'+i+'"'))).join("")+button("addContact","+ Ajouter un contact")+'</div>';}
+function aValue(c,codeName){let item=AATTR.find(x=>x[2]===codeName);return N(c.a[item?.[0]]);}
+function RR(n,path){return '<div class="rr">'+[1,2,3].map(i=>'<button data-act="rr" data-n="'+i+'" data-path="'+E(path)+'">'+(i<=N(n)?"●":"○")+'</button>').join("")+'</div>';}
+function characterA(c){let attributes=wrap("Attributs",'<div class="anarchy-attrs">'+AATTR.map(([key,name])=>number(name,"a|"+key,c.a[key])).join("")+'</div>'),cat="";let rows=ASK.map(([category,name,attr,specials])=>{let s=c.skills[name],head=category!==cat?'<div class="section-name">'+E(category)+'</div>':"";cat=category;return head+'<div class="a-skillrow"><b>'+E(name)+'</b><input type="number" data-path="'+E("skills|"+name+"|rank")+'" value="'+N(s.rank)+'"><select data-path="'+E("skills|"+name+"|attr")+'">'+options(["FOR","AGI","VOL","LOG","CHA"].map(x=>[x,x]),s.attr)+'</select>'+value(N(s.rank)+aValue(c,s.attr))+RR(s.rr,"skills|"+name+"|rr")+'</div>'+s.specials.map((sp,i)=>'<div class="a-skillrow"><span class="sub">'+button("removeSpecial","✕",'data-name="'+E(name)+'" data-index="'+i+'"')+' '+E(sp.name)+' (+2)</span><span>—</span><span>'+E(sp.attr)+'</span>'+value(N(s.rank)+aValue(c,sp.attr)+2)+RR(sp.rr,"skills|"+name+"|specials|"+i+"|rr")+'</div>').join("")+'<div class="skilldetails"><select data-special="'+E(name)+'">'+options([["","Ajouter une spécialisation…"],...specials.split(",").filter(x=>!s.specials.some(sp=>sp.name===x)).map(x=>[x,x])],"")+'</select></div>';}).join("");return '<div class="stack">'+attributes+wrap("Compétences",'<div class="a-skillrow muted"><span>COMPÉTENCE</span><span>RANG</span><span>ATTR.</span><span>TOTAL</span><span>RR</span></div>'+rows)+'</div>';}
+
+let assetEditIndex=null;
+
+function assetsA(c){
+ const entries=c.assets.map((a,i)=>'<article class="asset-view"><div class="asset-title-row"><strong>'+E(a.name||"Atout sans nom")+'</strong><span class="asset-type">'+E(a.type||"Trait")+'</span><span class="asset-head-values"><span>Essence <b>'+E(a.essence===""||a.essence==null?"—":a.essence)+'</b></span><span>Rang <b>'+E(a.level===""||a.level==null?"—":a.level)+'</b></span></span></div>'
+ +'<p class="asset-description">'+(a.desc?E(a.desc):'<span class="muted">Aucune description</span>')+'</p>'
+ +'<div class="asset-actions"><button class="asset-link" data-act="editAsset" data-index="'+i+'">Modifier</button><button class="asset-link asset-delete" data-act="deleteAsset" data-index="'+i+'">Supprimer</button></div></article>').join("");
+ return wrap("Atouts",entries+(!entries?'<p class="muted">Aucun atout pour ce personnage.</p>':'')+'<div class="asset-create">'+button("openAsset","+ Créer un atout")+'</div>');
+}
+function showAssetForm(index=null){
+ const c=current();if(!c||state.system!=="anarchy")return;
+ assetEditIndex=index;
+ const a=index===null?{name:"",type:"Trait",desc:"",essence:"",level:0}:c.assets[index];
+ if(!a)return;
+ $("#assetFormTitle").textContent=index===null?"Créer un atout":"Modifier un atout";
+ $("#assetName").value=a.name??"";
+ $("#assetType").innerHTML=options(ATYPES.map(x=>[x[0],x[0]]),a.type||"Trait");
+ $("#assetDesc").value=a.desc??"";
+ $("#assetEssence").value=a.essence??"";
+ $("#assetLevel").value=a.level??0;
+ $("#assetDialog").showModal();
+ $("#assetName").focus();
+}
+function saveAssetForm(){
+ const name=$("#assetName").value.trim();
+ if(!name){$("#assetName").reportValidity();$("#assetName").focus();return;}
+ const data={name,type:$("#assetType").value,desc:$("#assetDesc").value,essence:$("#assetEssence").value.trim(),level:N($("#assetLevel").value)};
+ const c=current();
+ if(assetEditIndex===null)c.assets.push(data);
+ else c.assets[assetEditIndex]={...c.assets[assetEditIndex],...data};
+ $("#assetDialog").close();assetEditIndex=null;save(true);
+}
+
+/* Anarchy wounds and armor thresholds. */
+function aWounds(c){if(!c.wounds)c.wounds={light:0,serious:0,incapacitating:0,extraLight:false,extraSerious:false};return c.wounds;}
+function woundCapacity(w,key){return key==="light"?(w.extraLight?3:2):key==="serious"?(w.extraSerious?2:1):1;}
+function woundCircles(c,key){
+ const w=aWounds(c),max=woundCapacity(w,key),count=limit(N(w[key]),0,max);
+ return '<span class="wound-circles" role="group" aria-label="'+E(key)+'">'+Array.from({length:max},(_,i)=>
+ '<button class="wound-circle '+(i<count?'marked':'')+'" type="button" data-act="toggleWound" data-kind="'+key+'" data-step="'+(i+1)+'" aria-label="'+E(key)+' '+(i+1)+'" aria-pressed="'+(i<count)+'">'+(i<count?'●':'○')+'</button>').join('')+'</span>';
+}
+function woundTrack(c,allowExtra=false){
+ const w=aWounds(c);
+ return '<div class="wound-row"><strong>Blessures</strong><div class="wound-categories">'+
+ '<div><small>Légères</small>'+woundCircles(c,"light")+'</div>'+
+ '<div><small>Graves</small>'+woundCircles(c,"serious")+'</div>'+
+ '<div><small>Incapacitantes</small>'+woundCircles(c,"incapacitating")+'</div></div></div>'+
+ (allowExtra?'<div class="wound-extensions"><label><input type="checkbox" data-act="extraWound" data-kind="light" '+(w.extraLight?'checked':'')+'> +1 case légère (atout)</label><label><input type="checkbox" data-act="extraWound" data-kind="serious" '+(w.extraSerious?'checked':'')+'> +1 case grave (atout)</label></div>':'');
+}
+function anarchyThresholds(c){
+ const strength=N(c.a?.force),will=N(c.a?.willpower);
+ const rows=[["Sans armure",strength],...(c.armors||[]).map(x=>[x.name||"Armure sans nom",strength+N(x.value)]),["Mentale",will]];
+ return '<div class="wound-table-wrap"><table class="wound-thresholds"><thead><tr><th>Seuils</th><th>Légère</th><th>Grave</th><th>Incapacitante</th></tr></thead><tbody>'+
+ rows.map(([name,base])=>'<tr><th scope="row">'+E(name)+'</th><td>'+base+'</td><td>'+(base+3)+'</td><td>'+(base+6)+'</td></tr>').join('')+'</tbody></table></div>';
+}
+
+/* Anarchy V2: weapon dice pools use the chosen character skill, its assigned
+   attribute and an optional existing specialization (+2). */
+function anarchyWeaponPool(c,weapon){
+ const skill=c.skills?.[weapon.skill];
+ if(!skill)return "—";
+ const specialization=(skill.specials||[]).find(x=>x.name===weapon.specialization);
+ return N(skill.rank)+aValue(c,specialization?.attr||skill.attr)+(specialization?2:0);
+}
+
+let weaponEditIndex=null;
+function anarchyWeapons(c){
+ if(!c.weapons)c.weapons=[];
+ const rows=c.weapons.map((w,i)=>{
+  const details=[w.vd!==""&&w.vd!=null?"VD "+w.vd:"",w.profile||""].filter(Boolean).join(" · ");
+  return '<article class="anarchy-weapon-compact"><div class="weapon-compact-line">'+
+  '<strong class="weapon-compact-name">'+E(w.name||"Sans nom")+'</strong>'+
+  (details?'<span class="weapon-compact-detail">'+E(details)+'</span>':'')+
+  '<span class="weapon-compact-type">'+E(w.type||"Arme")+'</span>'+
+  '<span class="weapon-compact-pool" title="Groupement de dés">Dés '+E(anarchyWeaponPool(c,w))+'</span>'+
+  '<span class="weapon-compact-actions"><button class="asset-link" data-act="editAWeapon" data-index="'+i+'">Modifier</button>'+
+  '<button class="asset-link asset-delete" data-act="deleteAWeapon" data-index="'+i+'">Supprimer</button></span></div></article>';
+ }).join("");
+ return wrap("Armes et sorts",rows+'<div class="asset-create">'+button("addAWeapon","+ Ajouter une arme ou un sort")+'</div>');
+}
+function showWeaponForm(index=null){
+ const c=current();if(!c||state.system!=="anarchy")return;
+ if(!c.weapons)c.weapons=[];
+ const w=index===null?{name:"",vd:"",profile:"",type:"Arme",skill:"",specialization:""}:c.weapons[index];
+ if(!w)return;
+ weaponEditIndex=index;
+ $("#weaponFormTitle").textContent=index===null?"Créer une arme ou un sort":"Modifier une arme ou un sort";
+ $("#weaponName").value=w.name??"";
+ $("#weaponVD").value=w.vd??"";
+ $("#weaponProfile").value=w.profile??"";
+ $("#weaponType").innerHTML=options([["Arme","Arme"],["Sort","Sort"],["Autre","Autre"]],w.type||"Arme");
+ $("#weaponSkill").innerHTML=options([["","Aucune compétence"],...ASK.map(([,name])=>[name,name])],w.skill||"");
+ syncWeaponSpecializations(w.specialization||"");
+ $("#weaponDialog").showModal();
+ $("#weaponName").focus();
+}
+function syncWeaponSpecializations(selected=""){
+ const skillName=$("#weaponSkill").value;
+ const skill=current()?.skills?.[skillName];
+ const choices=[["","Aucune"],...(skill?.specials||[]).map(x=>[x.name,x.name])];
+ $("#weaponSpecialization").innerHTML=options(choices,selected);
+}
+function saveWeaponForm(){
+ const name=$("#weaponName").value.trim();
+ if(!name){$("#weaponName").reportValidity();$("#weaponName").focus();return;}
+ const c=current();if(!c)return;
+ if(!c.weapons)c.weapons=[];
+ const data={name,vd:$("#weaponVD").value.trim(),profile:$("#weaponProfile").value.trim(),
+ type:$("#weaponType").value,skill:$("#weaponSkill").value,specialization:$("#weaponSpecialization").value};
+ if(weaponEditIndex===null)c.weapons.push(data);
+ else c.weapons[weaponEditIndex]={...c.weapons[weaponEditIndex],...data};
+ $("#weaponDialog").close();weaponEditIndex=null;save(true);
+}
+function injurySummary(c){return '<div class="stack">'+wrap("Blessures et seuils",woundTrack(c,false)+anarchyThresholds(c))+anarchyWeapons(c)+'</div>';}
+
+let armorEditIndex=null, equipmentEditIndex=null;
+function equipmentA(c){
+ if(!c.armors)c.armors=[];
+ if(!c.equipment)c.equipment=[];
+ const armors=c.armors.map((a,i)=>'<div class="equipment-compact-row"><strong class="equipment-name">'+E(a.name||"Armure sans nom")+'</strong><span class="equipment-amount">Valeur <b>'+E(a.value??0)+'</b></span><span class="equipment-actions"><button class="asset-link" data-act="editArmor" data-index="'+i+'">Modifier</button><button class="asset-link asset-delete" data-act="deleteArmor" data-index="'+i+'">Supprimer</button></span></div>').join("");
+ const gear=c.equipment.map((x,i)=>'<div class="equipment-compact-row"><strong class="equipment-name">'+E(x.name||"Équipement sans nom")+'</strong><span class="equipment-gear-note">'+E(x.notes||"")+'</span><span class="equipment-amount">Qté <b>'+E(x.quantity??1)+'</b></span><span class="equipment-actions"><button class="asset-link" data-act="editEquipment" data-index="'+i+'">Modifier</button><button class="asset-link asset-delete" data-act="deleteEquipment" data-index="'+i+'">Supprimer</button></span></div>').join("");
+ return '<div class="stack">'+wrap("Armures",armors+'<div class="asset-create">'+button("addArmor","+ Ajouter une armure")+'</div>')+wrap("Équipements",gear+'<div class="asset-create">'+button("addEquipment","+ Ajouter un équipement")+'</div>')+'</div>';
+}
+function showArmorForm(index=null){
+ const c=current();if(!c||state.system!=="anarchy")return;
+ if(!c.armors)c.armors=[];
+ const a=index===null?{name:"",value:0}:c.armors[index];if(!a)return;
+ armorEditIndex=index;$("#armorFormTitle").textContent=index===null?"Ajouter une armure":"Modifier une armure";
+ $("#armorName").value=a.name??"";$("#armorValue").value=a.value??0;
+ $("#armorDialog").showModal();$("#armorName").focus();
+}
+function saveArmorForm(){
+ const name=$("#armorName").value.trim();
+ if(!name){$("#armorName").reportValidity();$("#armorName").focus();return;}
+ const c=current();if(!c)return;
+ if(!c.armors)c.armors=[];
+ const data={name,value:Math.max(0,Math.floor(N($("#armorValue").value)))};
+ if(armorEditIndex===null)c.armors.push(data);else c.armors[armorEditIndex]={...c.armors[armorEditIndex],...data};
+ $("#armorDialog").close();armorEditIndex=null;save(true);
+}
+function showEquipmentForm(index=null){
+ const c=current();if(!c||state.system!=="anarchy")return;
+ if(!c.equipment)c.equipment=[];
+ const x=index===null?{name:"",quantity:1,notes:""}:c.equipment[index];if(!x)return;
+ equipmentEditIndex=index;$("#equipmentFormTitle").textContent=index===null?"Ajouter un équipement":"Modifier un équipement";
+ $("#equipmentName").value=x.name??"";$("#equipmentQuantity").value=x.quantity??1;$("#equipmentNotes").value=x.notes??"";
+ $("#equipmentDialog").showModal();$("#equipmentName").focus();
+}
+function saveEquipmentForm(){
+ const name=$("#equipmentName").value.trim();
+ if(!name){$("#equipmentName").reportValidity();$("#equipmentName").focus();return;}
+ const c=current();if(!c)return;
+ if(!c.equipment)c.equipment=[];
+ const data={name,quantity:Math.max(1,Math.floor(N($("#equipmentQuantity").value))),notes:$("#equipmentNotes").value.trim()};
+ if(equipmentEditIndex===null)c.equipment.push(data);else c.equipment[equipmentEditIndex]={...c.equipment[equipmentEditIndex],...data};
+ $("#equipmentDialog").close();equipmentEditIndex=null;save(true);
+}
+function blank(name){return wrap(name,'<div class="blank"><strong>'+E(name)+'</strong>À construire pour Anarchy V2.</div>');}
+function main(c){if(state.system==="v6"){switch(pages.v6){case"Identité":return identity(c,false);case"Personnage":return characterV6(c);case"Compétences":return skillsV6(c);case"Combat":return combatV6(c);case"Équipement":return gearV6(c);case"Contacts":return contactsV6(c);}}switch(pages.anarchy){case"Identité":return identity(c,true);case"Personnage":return characterA(c);case"Atouts":return assetsA(c);case"Combat":return injurySummary(c);case"Équipement":return equipmentA(c);default:return blank(pages.anarchy);}}
+function banner(){const b=$("#backup-banner");if(!b)return;b.innerHTML=state.edits>=5&&Date.now()>hideUntil?'<div class="notice"><span>ⓘ Pensez à sauvegarder régulièrement vos personnages.</span><span class="grow"></span>'+button("export","Sauvegarder")+button("later","Plus tard")+'</div>':"";}
+function render(){const c=current(),s=state.system;document.documentElement.style.colorScheme=s==="v6"?"dark":"light";$("#app").innerHTML='<div class="app '+s+'"><header class="topbar"><div class="brand">'+(s==="v6"?'SHADOWRUN <em>//</em>':'<small>SHADOWRUN</small>ANARCHY')+'</div><div class="system-selector"><button data-act="system" data-system="v6" class="'+(s==="v6"?"selected":"")+'">V6</button><button data-act="system" data-system="anarchy" class="'+(s==="anarchy"?"selected":"")+'">Anarchy V2</button></div><span class="grow"></span><select id="runner">'+options(state.chars[s].map(x=>[x.id,x.alias||x.name]),c?.id)+'</select>'+button("new","＋")+ (c?button("deleteChar","⋯"):"")+(s==="anarchy"&&c?button("wounds","Blessures"):"")+(s==="v6"&&c?button("status","♥")+(Object.values(c.conditions||{}).some(x=>x>0)?'<span style="color:orange">⚠</span>':""):"")+'</header><div class="toolbar">'+button("export","⬇ Sauvegarder JSON")+button("import","⬆ Restaurer JSON")+'<span class="grow"></span><span class="save-note">● Enregistrement local automatique</span></div><div id="backup-banner"></div><nav class="tabs">'+TABS[s].map(t=>'<button data-act="tab" data-tab="'+E(t)+'" class="'+(pages[s]===t?"active":"")+'">'+t+'</button>').join("")+'</nav><main>'+(c?main(c):'<div class="blank"><strong>Aucun personnage</strong>'+button("new","Créer un personnage")+'</div>')+'</main></div><dialog id="statusDialog"><button class="btn small close" data-act="close">Fermer ✕</button><h2>Moniteurs et états</h2><div id="statusBody"></div></dialog><dialog id="infoDialog"><button class="btn small close" data-act="closeInfo">Fermer ✕</button><h2 id="infoTitle"></h2><p id="infoBody"></p></dialog><dialog id="woundsDialog" class="asset-dialog wound-dialog"><button class="btn small close" data-act="closeWounds">Fermer ✕</button><h2>Blessures</h2><div id="woundsBody"></div></dialog><dialog id="armorDialog" class="asset-dialog"><button class="btn small close" data-act="cancelArmor">Fermer ✕</button><h2 id="armorFormTitle">Ajouter une armure</h2><form id="armorForm"><div class="fields"><div class="field"><label for="armorName">Nom de l’armure</label><input id="armorName" maxlength="200" required></div><div class="field"><label for="armorValue">Valeur d’armure</label><input id="armorValue" type="number" min="0" step="1" required></div></div><div class="asset-form-actions"><button type="button" class="btn" data-act="cancelArmor">Annuler</button><button type="submit" class="btn primary">Enregistrer</button></div></form></dialog><dialog id="equipmentDialog" class="asset-dialog"><button class="btn small close" data-act="cancelEquipment">Fermer ✕</button><h2 id="equipmentFormTitle">Ajouter un équipement</h2><form id="equipmentForm"><div class="fields"><div class="field"><label for="equipmentName">Nom</label><input id="equipmentName" maxlength="200" required></div><div class="field"><label for="equipmentQuantity">Quantité</label><input id="equipmentQuantity" type="number" min="1" step="1" required></div><div class="field"><label for="equipmentNotes">Notes</label><textarea id="equipmentNotes" rows="3"></textarea></div></div><div class="asset-form-actions"><button type="button" class="btn" data-act="cancelEquipment">Annuler</button><button type="submit" class="btn primary">Enregistrer</button></div></form></dialog><dialog id="weaponDialog" class="asset-dialog weapon-dialog"><button class="btn small close" data-act="cancelAWeapon">Fermer ✕</button><h2 id="weaponFormTitle">Créer une arme ou un sort</h2><form id="weaponForm"><div class="fields"><div class="field"><label for="weaponName">Nom</label><input id="weaponName" required maxlength="200"></div><div class="fields columns"><div class="field"><label for="weaponType">Type</label><select id="weaponType"></select></div><div class="field"><label for="weaponVD">VD (facultatif)</label><input id="weaponVD"></div></div><div class="field"><label for="weaponProfile">Effets / profil</label><textarea id="weaponProfile" rows="3"></textarea></div><div class="fields columns"><div class="field"><label for="weaponSkill">Compétence</label><select id="weaponSkill"></select></div><div class="field"><label for="weaponSpecialization">Spécialisation (facultative)</label><select id="weaponSpecialization"></select></div></div></div><div class="asset-form-actions"><button type="button" class="btn" data-act="cancelAWeapon">Annuler</button><button type="submit" class="btn primary">Enregistrer</button></div></form></dialog><dialog id="assetDialog" class="asset-dialog"><button class="btn small close" data-act="cancelAsset">Fermer ✕</button><h2 id="assetFormTitle">Créer un atout</h2><form id="assetForm"><div class="fields"><div class="field"><label for="assetName">Titre</label><input id="assetName" required maxlength="200"></div><div class="field"><label for="assetType">Type</label><select id="assetType"></select></div><div class="field"><label for="assetDesc">Description technique</label><textarea id="assetDesc" rows="5"></textarea></div><div class="fields columns"><div class="field"><label for="assetEssence">Essence</label><input id="assetEssence" inputmode="decimal" placeholder="Facultatif"></div><div class="field"><label for="assetLevel">Niveau</label><input id="assetLevel" type="number" min="0" step="1"></div></div></div><div class="asset-form-actions"><button type="button" class="btn" data-act="cancelAsset">Annuler</button><button type="submit" class="btn primary">Enregistrer</button></div></form></dialog>';banner();}
+function refreshStatus(){let d=$("#statusDialog");if(d.open)$("#statusBody").innerHTML=status(current());}
+async function exportJSON(){
+  await flush();
+  const data={format:"shadowrun-companion",version:1,exportedAt:new Date().toISOString(),characters:structuredClone(state.chars)};
+  const filename="shadowrun-"+new Date().toISOString().slice(0,10)+".json";
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob);
+  try{
+    const link=document.createElement("a");
+    link.href=url;
+    link.download=filename;
+    link.style.display="none";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    state.edits=0;
+    persist();
+    render();
+  }catch(e){alert("Téléchargement impossible : "+e.message);}
+  finally{setTimeout(()=>URL.revokeObjectURL(url),120000);}
+}
+function mergeBackup(existing,incoming){
+ const merged=new Map(existing.map(c=>[c.id,c]));
+ for(const c of incoming){
+  if(!c||typeof c.id!=="string"||!c.id.trim())throw Error("Identifiant de personnage invalide.");
+  merged.set(c.id,c);
+ }
+ return [...merged.values()];
+}
+async function importJSON(file){
+ if(!file)return;
+ try{
+  const data=JSON.parse(await file.text());
+  if(data.format!=="shadowrun-companion"||data.version!==1||!Array.isArray(data.characters?.v6)||!Array.isArray(data.characters?.anarchy))throw Error("Fichier incompatible");
+  const next={v6:mergeBackup(state.chars.v6,data.characters.v6),anarchy:mergeBackup(state.chars.anarchy,data.characters.anarchy)};
+  state.chars=next;
+  save(true);
+  await flush();
+ }catch(e){alert("Import impossible : "+e.message);}
+}
+function act(el){let name=el.dataset.act,c=current(),s=state.system;const woundsWasOpen=!!$("#woundsDialog")?.open;switch(name){
+case"system":state.system=el.dataset.system;render();return;
+case"tab":pages[s]=el.dataset.tab;render();return;
+case"new":c=s==="v6"?newV6():newA();state.chars[s].push(c);state.selected[s]=c.id;pages[s]="Identité";break;
+case"deleteChar":if(!confirm("Supprimer cette fiche de l’iPad ?"))return;state.chars[s]=state.chars[s].filter(x=>x.id!==c.id);state.selected[s]=state.chars[s][0]?.id||null;break;
+case"export":exportJSON();return;
+case"import":$("#import-file").click();return;
+case"later":hideUntil=Date.now()+3600000;banner();return;
+case"status":$("#statusBody").innerHTML=status(c);$("#statusDialog").showModal();return;
+case"wounds":$("#woundsBody").innerHTML=woundTrack(c,true)+anarchyThresholds(c);$("#woundsDialog").showModal();return;
+case"closeWounds":$("#woundsDialog").close();return;
+case"toggleWound":{const w=aWounds(c),k=el.dataset.kind,n=N(el.dataset.step);w[k]=N(w[k])===n?n-1:n;break;}
+case"addArmor":showArmorForm();return;
+case"editArmor":showArmorForm(N(el.dataset.index));return;
+case"cancelArmor":$("#armorDialog").close();armorEditIndex=null;return;
+case"deleteArmor":{const i=N(el.dataset.index);if(!confirm("Supprimer cette armure ?"))return;c.armors.splice(i,1);break;}
+case"addEquipment":showEquipmentForm();return;
+case"editEquipment":showEquipmentForm(N(el.dataset.index));return;
+case"cancelEquipment":$("#equipmentDialog").close();equipmentEditIndex=null;return;
+case"deleteEquipment":{const i=N(el.dataset.index);if(!confirm("Supprimer cet équipement ?"))return;c.equipment.splice(i,1);break;}
+case"addAWeapon":showWeaponForm();return;
+case"editAWeapon":showWeaponForm(N(el.dataset.index));return;
+case"cancelAWeapon":$("#weaponDialog").close();weaponEditIndex=null;return;
+case"deleteAWeapon":{const i=N(el.dataset.index);if(!confirm("Supprimer cette arme ou ce sort ?"))return;c.weapons.splice(i,1);break;}
+
+case"close":$("#statusDialog").close();return;
+case"closeInfo":$("#infoDialog").close();return;
+case"edgeMinus":c.edgeNow=limit((c.edgeNow??tot(c,"edge"))-1,0,7);break;
+case"edgePlus":c.edgeNow=limit((c.edgeNow??tot(c,"edge"))+1,0,7);break;
+case"hit":c[el.dataset.key]=N(c[el.dataset.key])===N(el.dataset.n)?N(el.dataset.n)-1:N(el.dataset.n);break;
+case"conditionAdd":{let v=$("#new-condition").value;if(!v)return;c.conditions[v]=1;break;}
+case"conditionMinus":c.conditions[el.dataset.name]=Math.max(1,c.conditions[el.dataset.name]-1);break;
+case"conditionPlus":c.conditions[el.dataset.name]=Math.min(CONDITIONS.find(x=>x[0]===el.dataset.name)?.[1]||1,c.conditions[el.dataset.name]+1);break;
+case"conditionDelete":delete c.conditions[el.dataset.name];break;
+case"conditionInfo":{let x=CONDITIONS.find(x=>x[0]===el.dataset.name);$("#infoTitle").textContent=x[0];$("#infoBody").textContent=x[2].replaceAll("#",String(c.conditions[x[0]]));$("#infoDialog").showModal();return;}
+case"addWeapon":c.weapons.push({name:"",skill:"Armes à feu",spec:false,master:false,so:"",damage:"",mode:"",ammo:""});break;
+case"addInventory":c.inventory.push({name:"",quantity:1,notes:""});break;
+case"addContact":c.contacts.push({name:"",role:"",connection:1,loyalty:1,notes:""});break;
+case"remove":c[el.dataset.list].splice(N(el.dataset.index),1);break;
+case"rr":{let p=el.dataset.path,n=N(el.dataset.n);put(c,p,N(prop(c,p))===n?n-1:n);break;}
+case"removeSpecial":c.skills[el.dataset.name].specials.splice(N(el.dataset.index),1);break;
+case"openAsset":showAssetForm();return;
+case"editAsset":showAssetForm(N(el.dataset.index));return;
+case"cancelAsset":$("#assetDialog").close();assetEditIndex=null;return;
+case"deleteAsset":{let i=N(el.dataset.index);if(!confirm("Supprimer cet atout ?"))return;c.assets.splice(i,1);break;}
+default:return;
+}save(true);if(name==="toggleWound"&&woundsWasOpen){const d=$("#woundsDialog");d.showModal();$("#woundsBody").innerHTML=woundTrack(current(),true)+anarchyThresholds(current());}if(["hit","edgeMinus","edgePlus","conditionAdd","conditionMinus","conditionPlus","conditionDelete"].includes(name)){let d=$("#statusDialog");if(!d.open)d.showModal();refreshStatus();}}
+document.addEventListener("submit",ev=>{if(ev.target.id==="assetForm"){ev.preventDefault();saveAssetForm();}if(ev.target.id==="weaponForm"){ev.preventDefault();saveWeaponForm();}if(ev.target.id==="armorForm"){ev.preventDefault();saveArmorForm();}if(ev.target.id==="equipmentForm"){ev.preventDefault();saveEquipmentForm();}});
+document.addEventListener("change",ev=>{if(ev.target.id==="assetType"){const type=ATYPES.find(x=>x[0]===ev.target.value);if(type){$("#assetEssence").value=type[2];$("#assetLevel").value=type[1];}}if(ev.target.id==="weaponSkill")syncWeaponSpecializations();});
+document.addEventListener("click",ev=>{let el=ev.target.closest("[data-act]");if(el&&el.dataset.act!=="extraWound"){ev.preventDefault();act(el);}});
+document.addEventListener("input",ev=>{let el=ev.target,c=current();if(!c||!el.dataset.path||el.type==="checkbox")return;put(c,el.dataset.path,el.type==="number"?N(el.value):el.value);persist();});
+document.addEventListener("change",ev=>{let el=ev.target,c=current();if(el.dataset.act==="extraWound"){
+ if(!c)return;const w=aWounds(c),key=el.dataset.kind,field=key==="light"?"extraLight":"extraSerious";
+ w[field]=el.checked;w[key]=Math.min(N(w[key]),woundCapacity(w,key));save(true);const d=$("#woundsDialog");d.showModal();$("#woundsBody").innerHTML=woundTrack(c,true)+anarchyThresholds(c);return;
+}if(el.id==="runner"){state.selected[state.system]=el.value;render();return;}if(el.id==="import-file"){importJSON(el.files?.[0]);el.value="";return;}if(el.dataset.photo!==undefined){let f=el.files?.[0];if(!f)return;if(f.size>8000000){alert("Portrait trop volumineux (8 Mo max).");return;}let reader=new FileReader();reader.onload=()=>{current().photo=reader.result;save(true);};reader.readAsDataURL(f);return;}if(el.dataset.special){let sk=c.skills[el.dataset.special];if(el.value&&!sk.specials.some(x=>x.name===el.value)){let attr={"Parkour":"AGI","Discrétion matricielle":"LOG","Sang-froid":"VOL","Dressage":"CHA","Combat astral":"VOL","Cybercombat":"VOL"}[el.value]||sk.attr;sk.specials.push({name:el.value,attr,rr:0});save(true);}return;}if(!el.dataset.path)return;put(c,el.dataset.path,el.type==="checkbox"?el.checked:el.type==="number"?N(el.value):el.value);if(state.system==="anarchy"&&el.dataset.path.startsWith("weapons|")&&el.dataset.path.endsWith("|skill")){const index=N(el.dataset.path.split("|")[1]);if(c.weapons[index])c.weapons[index].specialization="";}save(true);});
+async function boot(){try{db=await openDB();let saved=await readDB();if(saved?.format===STATE.format){state={...STATE,...saved,chars:{v6:saved.chars?.v6||[],anarchy:saved.chars?.anarchy||[]}};}render();if("serviceWorker"in navigator)navigator.serviceWorker.register("./sw.js").catch(console.error);if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{});}catch(err){$("#app").innerHTML='<div class="loading">Impossible d’utiliser le stockage local.<p>'+E(err.message)+'</p></div>';console.error(err);}}
+boot();
