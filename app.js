@@ -1,4 +1,4 @@
-const APP_VERSION="0.0.25";
+const APP_VERSION="0.0.26";
 
 "use strict";
 const $=q=>document.querySelector(q), E=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])),id=()=>crypto.randomUUID(),N=x=>Number(x)||0,limit=(n,a,b)=>Math.max(a,Math.min(b,n));
@@ -108,20 +108,24 @@ let aSpecialSkill=null;
 function showASpecial(name){const c=current(),sk=c?.skills[name],entry=ASK.find(x=>x[1]===name);if(!sk||!entry)return;const choices=entry[3].split(",").filter(x=>!sk.specials.some(sp=>sp.name===x));if(!choices.length)return;aSpecialSkill=name;$("#aSpecialTitle").textContent=name+" : spécialisation";$("#aSpecialChoice").innerHTML=options(choices.map(x=>[x,x]),choices[0]);$("#aSpecialDialog").showModal();}
 function saveASpecial(){const c=current(),name=aSpecialSkill,sk=c?.skills[name],choice=$("#aSpecialChoice").value;if(!sk||!choice||sk.specials.some(x=>x.name===choice))return;const sp={name:choice,rr:0};sp.attr=aSpecialAttr(c,name,sp);sk.specials.push(sp);$("#aSpecialDialog").close();aSpecialSkill=null;save(true);}
 function aAttributeRR(c,attr){return c.attributeRR?.[attr]?1:0;}
-function aEffectiveRR(c,base,attr){return N(base)+aAttributeRR(c,attr);}
-function aRRDisplay(c,base,attr,path){
- const bonus=aAttributeRR(c,attr);
- return editingSheet?'<div class="a-rr-cell">'+RR(base,path)+(bonus?'<span class="a-rr-bonus">+1</span>':"")+'</div>':'<div class="rr a-rr-cell" aria-label="'+aEffectiveRR(c,base,attr)+' réductions de risque">'+[1,2,3].map(i=>'<span class="sheet-rr-dot">'+(i<=N(base)?"●":"○")+'</span>').join("")+(bonus?'<span class="a-rr-bonus">+1</span>':"")+'</div>';
+function aEffectiveRR(c,base,attr,special=0){return limit(aAttributeRR(c,attr)+limit(N(base),0,3)+limit(N(special),0,3),0,3);}
+function aRRDisplay(c,base,attr,path,parent=0){
+ const inherited=limit(aAttributeRR(c,attr)+N(parent),0,3),total=limit(inherited+N(base),0,3);
+ return '<div class="rr a-rr-cell" aria-label="'+total+' réductions de risque">'+[1,2,3].map(i=>{
+ const dot=i<=total?"●":"○";
+ if(!editingSheet||i<=inherited)return '<span class="sheet-rr-dot" title="'+(i<=inherited?"RR héritée":"RR")+'">'+dot+'</span>';
+ return '<button data-act="rr" data-n="'+(i-inherited)+'" data-path="'+E(path)+'" title="RR propre">'+dot+'</button>';
+ }).join("")+'</div>';
 }
 function characterA(c){
- const attributes=wrap("Attributs",'<div class="anarchy-attrs">'+AATTR.map(([key,name,attr])=>'<div class="a-attribute-with-rr">'+number(name,"a|"+key,c.a[key])+(editingSheet?'<label class="a-attribute-rr"><input type="checkbox" data-path="attributeRR|'+attr+'" '+(aAttributeRR(c,attr)?'checked':'')+'> RR</label>':'<span class="a-attribute-rr'+(aAttributeRR(c,attr)?' active':'')+'">'+(aAttributeRR(c,attr)?'● RR':'○ RR')+'</span>')+'</div>').join("")+'</div>');
+ const attributes=wrap("Attributs",'<div class="anarchy-attrs">'+AATTR.map(([key,name,attr])=>'<div class="a-attribute-with-rr">'+number(name,"a|"+key,c.a[key])+(editingSheet?'<button class="a-attribute-rr a-attribute-rr-toggle" data-act="toggleAttributeRR" data-attr="'+attr+'" aria-pressed="'+!!aAttributeRR(c,attr)+'">'+(aAttributeRR(c,attr)?'● RR':'○ RR')+'</button>':'<span class="a-attribute-rr'+(aAttributeRR(c,attr)?' active':'')+'">'+(aAttributeRR(c,attr)?'● RR':'○ RR')+'</span>')+'</div>').join("")+'</div>');
  const rows=[...ASK].sort((a,b)=>a[1].localeCompare(b[1],"fr")).map(([,name,,specials])=>{
  const sk=c.skills[name],attrs=aSkillAttrs(c,name),remaining=specials.split(",").some(x=>!sk.specials.some(sp=>sp.name===x)),path="skills|"+name;
  return '<div class="a-skill-group">'+attrs.map((attr,i)=>{
  const title=i===0?'<div class="a-skill-name"><b>'+E(name)+'</b>'+(remaining&&editingSheet?'<button class="a-special-add" data-act="addASpecial" data-name="'+E(name)+'" aria-label="Ajouter une spécialisation">+</button>':"")+'</div>':'<span></span>';
  const rank=i===0&&editingSheet?'<input type="number" min="0" data-path="'+E(path+"|rank")+'" value="'+N(sk.rank)+'">':'<span class="a-rank-value">'+N(sk.rank)+'</span>';
  const attrCell=name==="Conjuration"&&editingSheet?'<select aria-label="Attribut de tradition" data-path="skills|Conjuration|attr">'+options([["LOG","LOG"],["CHA","CHA"]],attr)+'</select>':'<span class="muted">'+E(attr)+'</span>';
- return '<div class="a-skillrow a-multi-skill">'+title+rank+attrCell+'<span class="a-pool-values">'+(N(sk.rank)+aValue(c,attr))+'</span>'+aRRDisplay(c,sk.rr,attr,path+"|rr")+'</div>'+sk.specials.map((sp,j)=>({sp,j})).filter(({sp})=>aSpecialAttr(c,name,sp)===attr).map(({sp,j})=>'<div class="a-skillrow a-multi-skill"><span class="sub">'+(editingSheet?button("removeSpecial","✕",'data-name="'+E(name)+'" data-index="'+j+'"')+' ':"")+E(sp.name)+' (+2)</span><span></span><span></span><span class="a-pool-values">'+(N(sk.rank)+aValue(c,attr)+2)+'</span>'+aRRDisplay(c,sp.rr,attr,path+"|specials|"+j+"|rr")+'</div>').join("");
+ return '<div class="a-skillrow a-multi-skill">'+title+rank+attrCell+'<span class="a-pool-values">'+(N(sk.rank)+aValue(c,attr))+'</span>'+aRRDisplay(c,sk.rr,attr,path+"|rr")+'</div>'+sk.specials.map((sp,j)=>({sp,j})).filter(({sp})=>aSpecialAttr(c,name,sp)===attr).map(({sp,j})=>'<div class="a-skillrow a-multi-skill"><span class="sub">'+(editingSheet?button("removeSpecial","✕",'data-name="'+E(name)+'" data-index="'+j+'"')+' ':"")+E(sp.name)+' (+2)</span><span></span><span></span><span class="a-pool-values">'+(N(sk.rank)+aValue(c,attr)+2)+'</span>'+aRRDisplay(c,sp.rr,attr,path+"|specials|"+j+"|rr",sk.rr)+'</div>').join("");
  }).join("")+'</div>';
  }).join("");
  return '<div class="stack">'+attributes+wrap("Compétences",'<div class="a-skillrow a-multi-skill muted"><span>COMPÉTENCE</span><span>RANG</span><span>ATTR.</span><span>GROUPEMENTS</span><span>RR</span></div>'+rows)+'</div>';
@@ -193,7 +197,7 @@ function anarchyWeaponPool(c,weapon){
 function anarchyWeaponRR(c,weapon){
  const skill=c.skills?.[weapon.skill];if(!skill)return null;
  const specialization=(skill.specials||[]).find(x=>x.name===weapon.specialization);
- const attrs=specialization?[aSpecialAttr(c,weapon.skill,specialization)]:aSkillAttrs(c,weapon.skill);const totals=attrs.map(attr=>aEffectiveRR(c,specialization?specialization.rr:skill.rr,attr));return totals.every(n=>n===totals[0])?totals[0]:attrs.map((attr,i)=>attr+" "+totals[i]).join(" · ");
+ const attrs=specialization?[aSpecialAttr(c,weapon.skill,specialization)]:aSkillAttrs(c,weapon.skill);const totals=attrs.map(attr=>aEffectiveRR(c,skill.rr,attr,specialization?.rr));return totals.every(n=>n===totals[0])?totals[0]:attrs.map((attr,i)=>attr+" "+totals[i]).join(" · ");
 }
 let weaponEditIndex=null;
 function anarchyWeapons(c){
@@ -293,7 +297,7 @@ function blank(name){return wrap(name,'<div class="blank"><strong>'+E(name)+'</s
 function main(c){if(state.system==="v6"){switch(pages.v6){case"Identité":return identity(c,false);case"Attributs":return characterV6(c);case"Compétences":return skillsV6(c);case"Combat":return combatV6(c);case"Équipement":return gearV6(c);case"Contacts":return contactsV6(c);}}switch(pages.anarchy){case"Identité":return identity(c,true);case"Caractéristiques":return characterA(c);case"Atouts":return assetsA(c);case"Combat":return injurySummary(c);case"Équipement":return equipmentA(c);default:return blank(pages.anarchy);}}
 function banner(){const b=$("#backup-banner");if(!b)return;b.innerHTML=state.edits>=5&&Date.now()>hideUntil?'<div class="notice"><span>ⓘ Pensez à sauvegarder régulièrement vos personnages.</span><span class="grow"></span>'+button("export","Sauvegarder")+button("later","Plus tard")+'</div>':"";}
 let editingSheet=false;
-const sheetEditActions=new Set(["addV6Spec","editV6Spec","deleteV6Spec","deleteChar","addArmor","editArmor","deleteArmor","addEquipment","editEquipment","deleteEquipment","addAWeapon","editAWeapon","deleteAWeapon","addV6Item","editV6Item","deleteV6Item","addWeapon","addInventory","addContact","remove","rr","addASpecial","removeSpecial","openAsset","editAsset","deleteAsset"]);
+const sheetEditActions=new Set(["toggleAttributeRR","addV6Spec","editV6Spec","deleteV6Spec","deleteChar","addArmor","editArmor","deleteArmor","addEquipment","editEquipment","deleteEquipment","addAWeapon","editAWeapon","deleteAWeapon","addV6Item","editV6Item","deleteV6Item","addWeapon","addInventory","addContact","remove","rr","addASpecial","removeSpecial","openAsset","editAsset","deleteAsset"]);
 function applyReadOnly(root){
  const main=root.querySelector("main");if(!main)return;
  for(const el of main.querySelectorAll("input[data-path],textarea[data-path],select[data-path]")){
@@ -419,7 +423,8 @@ case"addWeapon":c.weapons.push({name:"",skill:"Armes à feu",spec:false,master:f
 case"addInventory":c.inventory.push({name:"",quantity:1,notes:""});break;
 case"addContact":c.contacts.push({name:"",role:"",connection:1,loyalty:1,notes:""});break;
 case"remove":c[el.dataset.list].splice(N(el.dataset.index),1);break;
-case"rr":{let p=el.dataset.path,n=N(el.dataset.n);put(c,p,N(prop(c,p))===n?n-1:n);break;}
+case"toggleAttributeRR":{if(!c.attributeRR)c.attributeRR={};c.attributeRR[el.dataset.attr]=!c.attributeRR[el.dataset.attr];break;}
+case"rr":{let p=el.dataset.path,n=N(el.dataset.n);put(c,p,N(prop(c,p))>=n?n-1:n);break;}
 case"addASpecial":showASpecial(el.dataset.name);return;
 case"cancelASpecial":$("#aSpecialDialog").close();aSpecialSkill=null;return;
 case"removeSpecial":c.skills[el.dataset.name].specials.splice(N(el.dataset.index),1);break;
