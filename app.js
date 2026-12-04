@@ -1,4 +1,4 @@
-const APP_VERSION="0.0.34";
+const APP_VERSION="0.0.35";
 
 "use strict";
 const $=q=>document.querySelector(q), E=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])),id=()=>crypto.randomUUID(),N=x=>Number(x)||0,limit=(n,a,b)=>Math.max(a,Math.min(b,n));
@@ -520,7 +520,7 @@ document.addEventListener("change",ev=>{let el=ev.target,c=current();if(el.datas
 // Touch navigation, restricted to the consultation sheet.
 let tabSwipe=null, suppressSwipeClickUntil=0;
 function swipeDirection(dx,dy,elapsed){
- return elapsed<=1200&&Math.abs(dx)>=75&&Math.abs(dx)>=1.6*Math.abs(dy)?(dx<0?1:-1):0;
+ return elapsed<=1200&&Math.abs(dx)>=50&&Math.abs(dx)>=1.6*Math.abs(dy)?(dx<0?1:-1):0;
 }
 function swipeAllowed(){return !editingSheet&&!!current()&&!document.querySelector("dialog[open]");}
 document.addEventListener("touchstart",ev=>{
