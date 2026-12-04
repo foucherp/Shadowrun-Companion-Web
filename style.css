@@ -254,3 +254,11 @@ img[data-act="viewPortrait"]{cursor:zoom-in}
 .v6-read-skill-line>span:nth-child(2),.v6-read-skill-line>span:nth-child(3){text-align:center}.v6-read-skill-line>span:last-child{text-align:right}
 .v6-read-skill-group{border-bottom:1px solid var(--line);padding:3px 0}.v6-read-skill-group:last-child{border-bottom:0}.v6-read-skill-name{min-width:0;overflow-wrap:anywhere}.v6-read-skill-attr,.v6-read-skill-rank{color:var(--sub);font-variant-numeric:tabular-nums}.v6-read-skill-line .value{font-size:17px}.v6-read-special{padding:1px 0 3px;min-height:23px}.v6-read-special .v6-read-skill-name{padding-left:15px;color:var(--sub);font-size:13px;font-weight:400}.v6-read-na .value{color:var(--sub);font-size:13px}.v6-read-skill-toggle{padding:0;border:0;background:none;color:inherit;font:inherit;font-weight:700;text-align:left;cursor:pointer}.v6-read-skill-toggle:hover{color:var(--accent)}
 @media(max-width:550px){.v6-read-skill-line{grid-template-columns:minmax(0,1fr) 42px 38px 44px;gap:6px;font-size:12px}.v6-read-skill-header{font-size:10px}.v6-read-special .v6-read-skill-name{padding-left:9px;font-size:11px}}
+
+/* Shared V6 skill table: distribute available space instead of clustering values. */
+.v6-read-skill-table .v6-read-skill-line{grid-template-columns:minmax(0,46fr) minmax(0,18fr) minmax(0,18fr) minmax(0,18fr);gap:10px}
+.v6-read-skill-table .v6-read-skill-line>span:nth-child(4){text-align:right}
+.v6-skill-edit-table .v6-read-skill-line{grid-template-columns:minmax(0,46fr) minmax(0,18fr) minmax(0,18fr) minmax(0,18fr) 44px}
+.v6-skill-edit-table .v6-read-skill-rank input{width:48px;max-width:100%;text-align:center;padding:4px 2px}
+.v6-skill-actions{display:flex;align-items:center;justify-content:flex-end;gap:7px}.v6-skill-plus{width:26px;height:26px;padding:0;border:1px solid var(--line);border-radius:5px;background:var(--field);color:var(--ink);font-size:18px;font-weight:700;line-height:1}.v6-skill-actions .asset-link{font-size:15px;text-decoration:none}
+@media(max-width:550px){.v6-read-skill-table .v6-read-skill-line{gap:5px}.v6-skill-edit-table .v6-read-skill-line{grid-template-columns:minmax(0,46fr) minmax(0,18fr) minmax(0,18fr) minmax(0,18fr) 35px}.v6-skill-actions{gap:4px}}
