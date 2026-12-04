@@ -247,3 +247,10 @@ img[data-act="viewPortrait"]{cursor:zoom-in}
 /* Give the attribute breakdown and final score distinct visual space. */
 .v6.sheet-reading .attr-row.attr-read-row{column-gap:6px;grid-template-columns:minmax(0,1fr) auto minmax(30px,auto)}
 .v6.sheet-reading .attr-read-row>.value{padding-left:6px;box-sizing:border-box}
+
+/* V6 skill consultation: consistent four-column table, including sub-rows. */
+.v6-read-skill-line{display:grid;grid-template-columns:minmax(0,1fr) 70px 66px 68px;align-items:center;gap:12px;padding:5px 0;min-height:29px;font-size:14px}
+.v6-read-skill-header{font-size:11px;text-transform:uppercase;font-weight:700;letter-spacing:.5px;padding-bottom:9px;border-bottom:1px solid var(--line)}
+.v6-read-skill-line>span:nth-child(2),.v6-read-skill-line>span:nth-child(3){text-align:center}.v6-read-skill-line>span:last-child{text-align:right}
+.v6-read-skill-group{border-bottom:1px solid var(--line);padding:3px 0}.v6-read-skill-group:last-child{border-bottom:0}.v6-read-skill-name{min-width:0;overflow-wrap:anywhere}.v6-read-skill-attr,.v6-read-skill-rank{color:var(--sub);font-variant-numeric:tabular-nums}.v6-read-skill-line .value{font-size:17px}.v6-read-special{padding:1px 0 3px;min-height:23px}.v6-read-special .v6-read-skill-name{padding-left:15px;color:var(--sub);font-size:13px;font-weight:400}.v6-read-na .value{color:var(--sub);font-size:13px}.v6-read-skill-toggle{padding:0;border:0;background:none;color:inherit;font:inherit;font-weight:700;text-align:left;cursor:pointer}.v6-read-skill-toggle:hover{color:var(--accent)}
+@media(max-width:550px){.v6-read-skill-line{grid-template-columns:minmax(0,1fr) 42px 38px 44px;gap:6px;font-size:12px}.v6-read-skill-header{font-size:10px}.v6-read-special .v6-read-skill-name{padding-left:9px;font-size:11px}}
