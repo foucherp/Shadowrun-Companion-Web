@@ -268,3 +268,6 @@ img[data-act="viewPortrait"]{cursor:zoom-in}
 
 /* Anarchy identity and keywords share one two-column panel. */
 .anarchy .anarchy-identity-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.anarchy .anarchy-identity>.photo{max-height:none;align-self:stretch}.anarchy .anarchy-identity-fields .field label{overflow-wrap:anywhere}
+
+/* More breathing room in Anarchy identity and keywords only. */
+.anarchy .anarchy-identity-fields,.anarchy.sheet-reading .anarchy-identity-fields{row-gap:16px}
