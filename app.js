@@ -1,4 +1,4 @@
-const APP_VERSION="0.0.26";
+const APP_VERSION="0.0.27";
 
 "use strict";
 const $=q=>document.querySelector(q), E=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])),id=()=>crypto.randomUUID(),N=x=>Number(x)||0,limit=(n,a,b)=>Math.max(a,Math.min(b,n));
@@ -249,15 +249,21 @@ function saveWeaponForm(){
  else c.weapons[weaponEditIndex]={...c.weapons[weaponEditIndex],...data};
  $("#weaponDialog").close();weaponEditIndex=null;save(true);
 }
-function injurySummary(c){return '<div class="stack">'+wrap("Blessures et seuils",woundTrack(c,false)+anarchyThresholds(c))+anarchyWeapons(c)+'</div>';}
+function injurySummary(c){return '<div class="stack">'+wrap("Blessures et seuils",woundTrack(c,false)+anarchyThresholds(c))+anarchyWeapons(c)+anarchyArmors(c,false)+'</div>';}
 
 let armorEditIndex=null, equipmentEditIndex=null;
+function anarchyArmors(c,editable){
+ const armors=(c.armors||[]).map((a,i)=>'<div class="equipment-compact-row"><strong class="equipment-name">'+E(a.name||"Armure sans nom")+'</strong><span class="equipment-amount">Valeur <b>'+E(a.value??0)+'</b></span>'+ (editable?'<span class="equipment-actions"><button class="asset-link" data-act="editArmor" data-index="'+i+'">Modifier</button><button class="asset-link asset-delete" data-act="deleteArmor" data-index="'+i+'">Supprimer</button></span>':"")+'</div>').join("");
+
+ const bonus=(label,key)=>editable?number(label,key,N(c[key])):'<div class="field"><label>'+E(label)+'</label><span class="sheet-read-value sheet-read-number">'+N(c[key])+'</span></div>';
+ return wrap("Armures",'<div class="fields columns armor-bonuses">'+bonus("Bonus physique","armorPhysicalBonus")+bonus("Bonus mental","armorMentalBonus")+'</div>'+armors+(editable?'<div class="asset-create">'+button("addArmor","+ Ajouter une armure")+'</div>':""));
+}
 function equipmentA(c){
  if(!c.armors)c.armors=[];
  if(!c.equipment)c.equipment=[];
- const armors=c.armors.map((a,i)=>'<div class="equipment-compact-row"><strong class="equipment-name">'+E(a.name||"Armure sans nom")+'</strong><span class="equipment-amount">Valeur <b>'+E(a.value??0)+'</b></span><span class="equipment-actions"><button class="asset-link" data-act="editArmor" data-index="'+i+'">Modifier</button><button class="asset-link asset-delete" data-act="deleteArmor" data-index="'+i+'">Supprimer</button></span></div>').join("");
  const gear=c.equipment.map((x,i)=>'<div class="equipment-compact-row"><strong class="equipment-name">'+E(x.name||"Équipement sans nom")+'</strong><span class="equipment-gear-note">'+E(x.notes||"")+'</span><span class="equipment-amount">Qté <b>'+E(x.quantity??1)+'</b></span><span class="equipment-actions"><button class="asset-link" data-act="editEquipment" data-index="'+i+'">Modifier</button><button class="asset-link asset-delete" data-act="deleteEquipment" data-index="'+i+'">Supprimer</button></span></div>').join("");
- return '<div class="stack">'+wrap("Armures",'<div class="fields columns armor-bonuses">'+number("Bonus physique","armorPhysicalBonus",N(c.armorPhysicalBonus))+number("Bonus mental","armorMentalBonus",N(c.armorMentalBonus))+'</div>'+armors+'<div class="asset-create">'+button("addArmor","+ Ajouter une armure")+'</div>')+wrap("Équipements",gear+'<div class="asset-create">'+button("addEquipment","+ Ajouter un équipement")+'</div>')+'</div>';
+
+ return '<div class="stack">'+anarchyArmors(c,true)+wrap("Équipements",gear+'<div class="asset-create">'+button("addEquipment","+ Ajouter un équipement")+'</div>')+'</div>';
 }
 function showArmorForm(index=null){
  const c=current();if(!c||state.system!=="anarchy")return;
