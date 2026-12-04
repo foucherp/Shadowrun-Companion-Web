@@ -235,3 +235,11 @@ img[data-act="viewPortrait"]{cursor:zoom-in}
 
 /* Consultation: plain text values, never disabled form fields. */
 .sheet-read-value{display:block;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.45;color:var(--ink)}.sheet-read-empty{color:var(--sub);opacity:.65}.sheet-read-number{font-variant-numeric:tabular-nums;font-weight:700;text-align:center}.sheet-read-text{white-space:pre-wrap;min-height:0}.sheet-reading .field{gap:3px}.sheet-reading .fields{gap:8px}.sheet-reading .skilldetails .sheet-read-value{flex:1;min-width:65px}.sheet-reading .anarchy-attrs .sheet-read-value{font-size:22px;font-weight:900}.sheet-reading .attr-row .sheet-read-value{font-size:15px}.sheet-reading .statline .sheet-read-number{min-width:35px;color:var(--sub)}.sheet-rr-dot{font-size:19px;line-height:1}.sheet-reading .anarchy-attrs .field{align-items:center}.sheet-reading .panel> .sheet-read-value{padding:5px 0;border-bottom:1px solid var(--line)}.sheet-reading .photo{grid-template-rows:minmax(0,1fr) auto!important}.sheet-editing .topbar [data-act="toggleSheetEdit"]{background:var(--accent);color:var(--accentText);border-color:var(--accent)}
+
+/* V6 consultation: single-line attributes and right-aligned derived totals. */
+.v6.sheet-reading .attr-row.attr-read-row{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(20px,auto);align-items:center;gap:6px;min-width:0}
+.v6.sheet-reading .attr-read-row>span:first-child{grid-column:auto;font-size:clamp(11px,1.7vw,15px);font-weight:600;white-space:nowrap}
+.v6.sheet-reading .attr-breakdown{font-size:12px;color:var(--sub);white-space:nowrap;text-align:right}
+.v6.sheet-reading .attr-read-row>.value{text-align:right;font-size:18px}
+.v6 .statline .value{text-align:right;min-width:38px;margin-left:auto}
+.v6 .statline input{margin-left:auto}.v6 .statline input+.value{margin-left:0}.v6 .stat-bonus{margin-left:auto;color:var(--sub)}.v6 .stat-bonus+.value{margin-left:0}
