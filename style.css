@@ -271,3 +271,5 @@ img[data-act="viewPortrait"]{cursor:zoom-in}
 
 /* More breathing room in Anarchy identity and keywords only. */
 .anarchy .anarchy-identity-fields,.anarchy.sheet-reading .anarchy-identity-fields{row-gap:16px}
+
+.a-attribute-with-rr{min-width:0}.a-attribute-rr{display:flex;align-items:center;justify-content:center;gap:4px;font-size:11px;color:var(--sub);margin-top:5px}.a-attribute-rr input{width:auto;padding:0}.a-attribute-rr.active,.a-rr-bonus{color:#9e6100;font-weight:800}.a-rr-cell{display:flex;align-items:center;justify-content:center;gap:3px}.a-rr-cell .rr{flex:1}.a-rr-bonus{font-size:11px;white-space:nowrap}.a-rank-value{text-align:center}.a-skill-group .a-skillrow:not(:last-child){border-bottom:0}.a-skill-group{border-bottom:1px solid var(--line)}.a-skill-group .a-skillrow:last-child{border-bottom:0}
