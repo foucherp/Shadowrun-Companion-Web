@@ -1,4 +1,4 @@
-const APP_VERSION="0.0.33";
+const APP_VERSION="0.0.34";
 
 "use strict";
 const $=q=>document.querySelector(q), E=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])),id=()=>crypto.randomUUID(),N=x=>Number(x)||0,limit=(n,a,b)=>Math.max(a,Math.min(b,n));
@@ -517,5 +517,43 @@ document.addEventListener("change",ev=>{let el=ev.target,c=current();if(el.datas
  if(!c||!editingSheet)return;const w=aWounds(c),key=el.dataset.kind,field=key==="light"?"extraLight":"extraSerious";
  w[field]=el.checked;w[key]=Math.min(N(w[key]),woundCapacity(w,key));save(true);const d=$("#woundsDialog");d.showModal();$("#woundsBody").innerHTML=woundTrack(c,true)+anarchyThresholds(c);return;
 }if(el.id==="runner"){editingSheet=false;state.selected[state.system]=el.value;render();return;}if(el.id==="import-file"){importJSON(el.files?.[0]);el.value="";return;}if(el.dataset.photo!==undefined){let f=el.files?.[0];if(!f)return;if(f.size>8000000){alert("Portrait trop volumineux (8 Mo max).");return;}let reader=new FileReader();reader.onload=()=>{current().photo=reader.result;save(true);};reader.readAsDataURL(f);return;}if(!editingSheet||!el.dataset.path)return;if(state.system==="v6"&&/^skills\|[^|]+\|rank$/.test(el.dataset.path)&&N(el.value)===0)expandedV6Skills.delete(c.id+"|"+el.dataset.path.split("|")[1]);put(c,el.dataset.path,el.type==="checkbox"?el.checked:el.type==="number"?N(el.value):el.value);if(state.system==="anarchy"&&el.dataset.path.startsWith("weapons|")&&el.dataset.path.endsWith("|skill")){const index=N(el.dataset.path.split("|")[1]);if(c.weapons[index])c.weapons[index].specialization="";}save(true);});
+// Touch navigation, restricted to the consultation sheet.
+let tabSwipe=null, suppressSwipeClickUntil=0;
+function swipeDirection(dx,dy,elapsed){
+ return elapsed<=1200&&Math.abs(dx)>=75&&Math.abs(dx)>=1.6*Math.abs(dy)?(dx<0?1:-1):0;
+}
+function swipeAllowed(){return !editingSheet&&!!current()&&!document.querySelector("dialog[open]");}
+document.addEventListener("touchstart",ev=>{
+ tabSwipe=null;
+ if(ev.touches.length!==1||!swipeAllowed()||!ev.target.closest(".app main")||ev.target.closest("input,textarea,select,button,a,[data-act],[contenteditable]"))return;
+ const t=ev.touches[0];
+ if(t.clientX<24||t.clientX>window.innerWidth-24)return;
+ tabSwipe={id:t.identifier,x:t.clientX,y:t.clientY,time:Date.now(),system:state.system,tab:pages[state.system],axis:null};
+},{passive:true});
+document.addEventListener("touchmove",ev=>{
+ if(!tabSwipe)return;
+ if(ev.touches.length!==1||!swipeAllowed()){tabSwipe=null;return;}
+ const t=ev.touches[0];if(t.identifier!==tabSwipe.id){tabSwipe=null;return;}
+ const dx=Math.abs(t.clientX-tabSwipe.x),dy=Math.abs(t.clientY-tabSwipe.y);
+ if(!tabSwipe.axis&&Math.max(dx,dy)>12){
+  if(dy>=dx*.8){tabSwipe=null;return;}
+  if(dx>dy*1.6)tabSwipe.axis="horizontal";
+ }
+ if(tabSwipe.axis==="horizontal"&&ev.cancelable)ev.preventDefault();
+},{passive:false});
+document.addEventListener("touchcancel",()=>{tabSwipe=null;},{passive:true});
+document.addEventListener("touchend",ev=>{
+ const g=tabSwipe;tabSwipe=null;
+ if(!g||ev.touches.length||!swipeAllowed()||g.system!==state.system||g.tab!==pages[state.system])return;
+ const t=Array.from(ev.changedTouches).find(t=>t.identifier===g.id);if(!t)return;
+ const direction=swipeDirection(t.clientX-g.x,t.clientY-g.y,Date.now()-g.time);
+ if(!direction)return;
+ const tabs=TABS[state.system],index=tabs.indexOf(g.tab),next=index+direction;
+ if(index<0||next<0||next>=tabs.length)return;
+ if(ev.cancelable)ev.preventDefault();
+ suppressSwipeClickUntil=Date.now()+350;
+ pages[state.system]=tabs[next];render();window.scrollTo(0,0);
+},{passive:false});
+document.addEventListener("click",ev=>{if(Date.now()<suppressSwipeClickUntil&&ev.detail!==0){ev.preventDefault();ev.stopImmediatePropagation();}},{capture:true});
 async function boot(){try{db=await openDB();let saved=await readDB();if(saved?.format===STATE.format){state={...STATE,...saved,chars:{v6:saved.chars?.v6||[],anarchy:saved.chars?.anarchy||[]}};}render();if("serviceWorker"in navigator)navigator.serviceWorker.register("./sw.js").catch(console.error);if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{});}catch(err){$("#app").innerHTML='<div class="loading">Impossible d’utiliser le stockage local.<p>'+E(err.message)+'</p></div>';console.error(err);}}
 boot();
